@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fonts, radius, spacing, shadow } from '../theme';
+import { playFeedback } from '../utils/feedback';
 
 const TABS = [
   { key: 'home', label: 'Home', icon: 'home' as const },
@@ -18,7 +19,15 @@ export function BottomNav({ active, onChange }: { active: string; onChange: (key
       {TABS.map((tab) => {
         const isActive = tab.key === active;
         return (
-          <TouchableOpacity key={tab.key} style={styles.tab} activeOpacity={0.75} onPress={() => onChange(tab.key)}>
+          <TouchableOpacity
+            key={tab.key}
+            style={styles.tab}
+            activeOpacity={0.78}
+            onPress={() => {
+              playFeedback('tap');
+              onChange(tab.key);
+            }}
+          >
             <View style={[styles.iconWrap, isActive && styles.iconWrapActive]}>
               <Ionicons name={tab.icon} size={19} color={isActive ? colors.white : colors.muted} />
             </View>
@@ -32,12 +41,16 @@ export function BottomNav({ active, onChange }: { active: string; onChange: (key
 
 const styles = StyleSheet.create({
   wrap: {
-    position: 'absolute', left: 0, right: 0, bottom: 0,
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
     flexDirection: 'row',
     backgroundColor: colors.white,
     paddingTop: spacing.sm,
     paddingHorizontal: spacing.md,
-    borderTopWidth: 1, borderTopColor: colors.border,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
     ...shadow.floating,
   },
   tab: { flex: 1, alignItems: 'center', paddingVertical: 5, gap: 3 },

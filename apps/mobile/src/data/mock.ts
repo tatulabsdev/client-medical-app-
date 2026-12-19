@@ -20,11 +20,25 @@ export type Question = {
   diagramType: 'bone' | 'instrument' | 'slide' | 'xray' | 'specimen';
 };
 
+export const userProfile = {
+  name: 'Arjun Mehta',
+  phone: '+91 98765 43210',
+  email: 'arjun.mehta@mbbs.app',
+  college: 'AIIMS New Delhi',
+  batch: '2024 Batch',
+  joiningYear: 2024,
+  registeredYearId: '3', // 3rd Year registered
+  registeredYearLabel: '3rd Year',
+  plan: 'Free Starter',
+  validTill: 'Free plan · Upgrade anytime',
+  avatarInitial: 'A',
+};
+
 export const years = [
-  { id: '1', name: '1st Year' },
-  { id: '2', name: '2nd Year' },
-  { id: '3', name: '3rd Year' },
-  { id: '4', name: '4th Year' },
+  { id: '1', name: '1st Year', short: '1st' },
+  { id: '2', name: '2nd Year', short: '2nd' },
+  { id: '3', name: '3rd Year', short: '3rd' },
+  { id: '4', name: '4th Year', short: '4th' },
 ];
 
 export const subjectsByYear: Record<string, Subject[]> = {
@@ -269,9 +283,7 @@ export const subjectsByYear: Record<string, Subject[]> = {
       accent: '#EC4899',
       topics: 38,
       completed: 22,
-      categories: [
-        { id: 'psy-mm', name: 'Must Master / Exam Essentials' },
-      ],
+      categories: [{ id: 'psy-mm', name: 'Must Master / Exam Essentials' }],
     },
     {
       id: 'dermat',
@@ -369,11 +381,19 @@ export const sampleQuestions: Question[] = [
   },
 ];
 
+export const communityHalls = [
+  { id: 'hall-doubts', name: 'Doubts Hall', icon: 'help-buoy-outline', members: 1420, accent: '#7C3AED' },
+  { id: 'hall-viva', name: 'Viva Prep', icon: 'mic-outline', members: 980, accent: '#FB7C5C' },
+  { id: 'hall-spotter', name: 'Spotter Talk', icon: 'eye-outline', members: 2100, accent: '#06B6D4' },
+  { id: 'hall-batch', name: 'Batch Lounge', icon: 'people-outline', members: 3100, accent: '#10B981' },
+];
+
 export const communityPosts = [
   {
     id: 'p1',
     author: 'Priya Sharma',
     batch: '3rd Year · Medicine',
+    hall: 'Doubts Hall',
     time: '2h ago',
     body: 'How do you differentiate S1 and S2 in mitral stenosis during practical viva? My examiner kept asking about opening snap timing.',
     likes: 34,
@@ -383,6 +403,7 @@ export const communityPosts = [
     id: 'p2',
     author: 'Rahul Verma',
     batch: '2nd Year · Pathology',
+    hall: 'Spotter Talk',
     time: '5h ago',
     body: 'Sharing my gross specimen short-notes format for cirrhosis — diagram + 4 bullet points works every time.',
     likes: 28,
@@ -392,6 +413,7 @@ export const communityPosts = [
     id: 'p3',
     author: 'Ananya Iyer',
     batch: '1st Year · Anatomy',
+    hall: 'Viva Prep',
     time: 'Yesterday',
     body: 'Quick tip: for spotter bones always mention side, view, and two muscle attachments before features.',
     likes: 51,
@@ -403,10 +425,35 @@ export const weakTopics = [
   { id: 'w1', subject: 'Anatomy', topic: 'Bones — Upper Limb', accuracy: 45, questions: 12 },
   { id: 'w2', subject: 'General Medicine', topic: 'ECG Interpretation', accuracy: 48, questions: 9 },
   { id: 'w3', subject: 'Pathology', topic: 'Gross Specimens', accuracy: 52, questions: 8 },
+  { id: 'w4', subject: 'Pharmacology', topic: 'Prescription Audit', accuracy: 56, questions: 7 },
 ];
 
+export const remindersList = [
+  { id: 'r1', title: 'Morning Spotter Revision', time: '07:30 AM', days: 'Mon–Sat', enabled: true, type: 'study' },
+  { id: 'r2', title: 'Pomodoro Break Alert', time: 'Every 25 min', days: 'Daily', enabled: true, type: 'break' },
+  { id: 'r3', title: 'Evening Viva Practice', time: '07:00 PM', days: 'Mon–Fri', enabled: true, type: 'study' },
+  { id: 'r4', title: 'Weak Topic Drill Reminder', time: '09:00 PM', days: 'Sun', enabled: false, type: 'weak' },
+];
+
+export const bookmarkedQuestions = sampleQuestions.slice(0, 3);
+
 export const plans = [
-  { id: 'free', name: 'Free Starter', price: '₹0', period: 'forever', features: ['Limited free questions', 'Community access', 'Basic streak'] },
-  { id: 'monthly', name: 'Monthly Pro', price: '₹199', period: '/month', features: ['All subjects & categories', 'Weak topic detector', 'Offline notes'] },
+  { id: 'free', name: 'Free Starter', price: '₹0', period: 'forever', features: ['Limited free questions', 'Community Hall access', 'Basic streak tracking'] },
+  { id: 'monthly', name: 'Monthly Pro', price: '₹199', period: '/month', features: ['All subjects & categories', 'Weak topic detector', 'Offline notes & bookmarks'] },
   { id: 'yearly', name: 'Yearly Pro', price: '₹1,299', period: '/year', features: ['Everything in Pro', 'Save 45%', 'Priority doubt support'] },
+];
+
+export const purchasesList = [
+  { id: 'pur1', label: 'Free Starter Plan', status: 'Active', date: 'Joined Dec 2026', amount: '₹0' },
+  { id: 'pur2', label: 'Referral Coupon WELCOME20', status: 'Available', date: 'Single-use · 20% off', amount: '20% OFF' },
+];
+
+export const weeklyStudyData = [
+  { day: 'Mon', mins: 42, q: 18 },
+  { day: 'Tue', mins: 65, q: 26 },
+  { day: 'Wed', mins: 30, q: 12 },
+  { day: 'Thu', mins: 80, q: 34 },
+  { day: 'Fri', mins: 55, q: 22 },
+  { day: 'Sat', mins: 95, q: 41 },
+  { day: 'Sun', mins: 70, q: 28 },
 ];

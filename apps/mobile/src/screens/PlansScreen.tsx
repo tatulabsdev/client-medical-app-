@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppHeader } from '../components/AppHeader';
 import { plans } from '../data/mock';
 import { colors, fonts, radius, spacing, shadow } from '../theme';
+import { playFeedback } from '../utils/feedback';
 
 type Props = {
   onBack: () => void;
@@ -14,14 +15,14 @@ export function PlansScreen({ onBack, onProfile }: Props) {
   return (
     <View style={styles.root}>
       <AppHeader title="Plans & Offers" showBack onBack={onBack} onProfile={onProfile} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 48 }}>
         <View style={styles.hero}>
           <Text style={styles.heroTitle}>Unlock every practical</Text>
           <Text style={styles.heroSub}>Client controls which questions are free. Paid questions unlock instantly.</Text>
         </View>
 
         <View style={styles.pad}>
-          {plans.map((p, i) => {
+          {plans.map((p) => {
             const featured = p.id === 'yearly';
             return (
               <View key={p.id} style={[styles.planCard, featured && styles.planFeatured]}>
@@ -41,7 +42,11 @@ export function PlansScreen({ onBack, onProfile }: Props) {
                     <Text style={[styles.featureText, featured && { color: '#F5F3FF' }]}>{f}</Text>
                   </View>
                 ))}
-                <TouchableOpacity style={[styles.planBtn, featured && { backgroundColor: '#fff' }]} activeOpacity={0.88}>
+                <TouchableOpacity
+                  style={[styles.planBtn, featured && { backgroundColor: '#fff' }]}
+                  activeOpacity={0.88}
+                  onPress={() => playFeedback('success')}
+                >
                   <Text style={[styles.planBtnText, featured && { color: colors.purple[700] }]}>
                     {p.id === 'free' ? 'Continue for free' : 'Buy plan'}
                   </Text>
@@ -56,7 +61,7 @@ export function PlansScreen({ onBack, onProfile }: Props) {
               <Text style={styles.couponTitle}>Have a coupon?</Text>
               <Text style={styles.couponSub}>Referral, single-use and progressive offers supported.</Text>
             </View>
-            <TouchableOpacity style={styles.applyBtn} activeOpacity={0.85}>
+            <TouchableOpacity style={styles.applyBtn} activeOpacity={0.85} onPress={() => playFeedback('tap')}>
               <Text style={styles.applyText}>Apply</Text>
             </TouchableOpacity>
           </View>
@@ -69,34 +74,49 @@ export function PlansScreen({ onBack, onProfile }: Props) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   hero: { padding: spacing.lg },
-  heroTitle: { fontFamily: fonts.headingExtraBold, fontSize: 22, color: colors.purple[900] },
-  heroSub: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, marginTop: 4, lineHeight: 19 },
+  heroTitle: { fontFamily: fonts.headingExtraBold, fontSize: 20, color: colors.purple[900] },
+  heroSub: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, marginTop: 4, lineHeight: 18 },
   pad: { paddingHorizontal: spacing.lg },
   planCard: {
-    backgroundColor: colors.white, borderRadius: radius.xxl,
-    padding: spacing.lg, marginBottom: spacing.md, ...shadow.card,
+    backgroundColor: colors.white,
+    borderRadius: radius.xxl,
+    padding: spacing.lg,
+    marginBottom: spacing.md,
+    ...shadow.card,
   },
   planFeatured: { backgroundColor: colors.purple[500], ...shadow.floating },
   ribbon: {
-    alignSelf: 'flex-start', backgroundColor: colors.coral[500],
-    paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full, marginBottom: spacing.sm,
+    alignSelf: 'flex-start',
+    backgroundColor: colors.coral[500],
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+    marginBottom: spacing.sm,
   },
   ribbonText: { fontFamily: fonts.headingBold, fontSize: 9, color: '#fff', letterSpacing: 0.4 },
   planName: { fontFamily: fonts.headingBold, fontSize: 17, color: colors.purple[900] },
   priceRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, marginVertical: spacing.sm },
-  price: { fontFamily: fonts.headingExtraBold, fontSize: 28, color: colors.purple[700] },
+  price: { fontFamily: fonts.headingExtraBold, fontSize: 26, color: colors.purple[700] },
   period: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, marginBottom: 5 },
   featureRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
   featureText: { fontFamily: fonts.body, fontSize: 12, color: colors.navy },
   planBtn: {
-    marginTop: spacing.lg, backgroundColor: colors.purple[500],
-    borderRadius: radius.lg, paddingVertical: 13, alignItems: 'center',
+    marginTop: spacing.lg,
+    backgroundColor: colors.purple[500],
+    borderRadius: radius.lg,
+    paddingVertical: 13,
+    alignItems: 'center',
   },
   planBtnText: { fontFamily: fonts.headingBold, fontSize: 14, color: '#fff' },
   couponCard: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    backgroundColor: colors.white, borderRadius: radius.xl,
-    padding: spacing.md, marginTop: spacing.sm, ...shadow.card,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    backgroundColor: colors.white,
+    borderRadius: radius.xl,
+    padding: spacing.md,
+    marginTop: spacing.sm,
+    ...shadow.card,
   },
   couponTitle: { fontFamily: fonts.headingSemi, fontSize: 13, color: colors.navy },
   couponSub: { fontFamily: fonts.body, fontSize: 11, color: colors.muted, marginTop: 2 },

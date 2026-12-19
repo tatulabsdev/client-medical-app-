@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts, radius, spacing, shadow } from '../theme';
+import { playFeedback } from '../utils/feedback';
 
 type Props = {
   name: string;
@@ -15,12 +16,12 @@ type Props = {
 export function SubjectCard({ name, topics, completed, accent, index, onPress }: Props) {
   const pct = Math.max(1, Math.round((completed / topics) * 100));
   const anim = useRef(new Animated.Value(0)).current;
-  const slide = useRef(new Animated.Value(16)).current;
+  const slide = useRef(new Animated.Value(14)).current;
 
   useEffect(() => {
     Animated.parallel([
-      Animated.timing(anim, { toValue: 1, duration: 500, delay: index * 80, useNativeDriver: false }),
-      Animated.timing(slide, { toValue: 0, duration: 500, delay: index * 80, useNativeDriver: true }),
+      Animated.timing(anim, { toValue: 1, duration: 450, delay: index * 70, useNativeDriver: false }),
+      Animated.spring(slide, { toValue: 0, delay: index * 70, useNativeDriver: true, damping: 15 }),
     ]).start();
   }, []);
 
@@ -28,7 +29,14 @@ export function SubjectCard({ name, topics, completed, accent, index, onPress }:
 
   return (
     <Animated.View style={[styles.card, { opacity: anim, transform: [{ translateY: slide }] }]}>
-      <TouchableOpacity activeOpacity={0.88} style={styles.press} onPress={onPress}>
+      <TouchableOpacity
+        activeOpacity={0.9}
+        style={styles.press}
+        onPress={() => {
+          playFeedback('tap');
+          onPress?.();
+        }}
+      >
         <View style={[styles.accentBar, { backgroundColor: accent }]} />
         <View style={styles.content}>
           <View style={styles.topRow}>
@@ -36,7 +44,7 @@ export function SubjectCard({ name, topics, completed, accent, index, onPress }:
               <Text style={styles.name} numberOfLines={1}>{name}</Text>
               <Text style={styles.topics}>{topics} important topics</Text>
             </View>
-            <View style={[styles.pctBadge, { backgroundColor: accent + '15' }]}>
+            <View style={[styles.pctBadge, { backgroundColor: accent + '18' }]}>
               <Text style={[styles.pctText, { color: accent }]}>{pct}%</Text>
             </View>
           </View>
@@ -70,13 +78,16 @@ const styles = StyleSheet.create({
   accentBar: { width: 5 },
   content: { flex: 1, padding: spacing.lg },
   topRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.md },
-  name: { fontFamily: fonts.headingBold, fontSize: 16, color: colors.purple[900], marginBottom: 2 },
+  name: { fontFamily: fonts.headingBold, fontSize: 15, color: colors.purple[900], marginBottom: 2 },
   topics: { fontFamily: fonts.body, fontSize: 12, color: colors.muted },
   pctBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full },
   pctText: { fontFamily: fonts.headingSemi, fontSize: 13 },
   progressOuter: {
-    height: 6, borderRadius: radius.full,
-    backgroundColor: colors.purple[50], overflow: 'hidden', marginBottom: spacing.md,
+    height: 6,
+    borderRadius: radius.full,
+    backgroundColor: colors.purple[50],
+    overflow: 'hidden',
+    marginBottom: spacing.md,
   },
   progressInner: { height: '100%', borderRadius: radius.full },
   bottomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
