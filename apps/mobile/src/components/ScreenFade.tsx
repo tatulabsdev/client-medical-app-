@@ -9,8 +9,8 @@ export function ScreenFade({ children, screenKey }: { children: React.ReactNode;
     opacity.setValue(0);
     translate.setValue(10);
     Animated.parallel([
-      Animated.timing(opacity, { toValue: 1, duration: 240, useNativeDriver: true }),
-      Animated.timing(translate, { toValue: 0, duration: 260, useNativeDriver: true }),
+      Animated.timing(opacity, { toValue: 1, duration: 220, useNativeDriver: true }),
+      Animated.timing(translate, { toValue: 0, duration: 240, useNativeDriver: true }),
     ]).start();
   }, [screenKey]);
 

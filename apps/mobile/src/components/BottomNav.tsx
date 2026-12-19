@@ -1,37 +1,66 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useRef } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, fonts, radius, spacing, shadow } from '../theme';
+import { useTheme, fonts, radius, spacing } from '../theme';
 import { playFeedback } from '../utils/feedback';
 
 const TABS = [
-  { key: 'home', label: 'Home', icon: 'home' as const },
-  { key: 'community', label: 'Community', icon: 'people' as const },
-  { key: 'analytics', label: 'Analytics', icon: 'stats-chart' as const },
-  { key: 'profile', label: 'Profile', icon: 'person' as const },
+  { key: 'home', label: 'Home', icon: 'home-outline' as const, activeIcon: 'home' as const },
+  { key: 'subjects', label: 'Subjects', icon: 'library-outline' as const, activeIcon: 'library' as const },
+  { key: 'community', label: 'Community', icon: 'people-outline' as const, activeIcon: 'people' as const },
+  { key: 'analytics', label: 'Analytics', icon: 'stats-chart-outline' as const, activeIcon: 'stats-chart' as const },
+  { key: 'profile', label: 'Profile', icon: 'person-outline' as const, activeIcon: 'person' as const },
 ];
 
 export function BottomNav({ active, onChange }: { active: string; onChange: (key: string) => void }) {
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+
   return (
-    <View style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
+    <View
+      style={[
+        styles.wrap,
+        {
+          bottom: Math.max(insets.bottom, 10),
+          backgroundColor: colors.tabBarBg,
+          borderColor: colors.glassBorder,
+          shadowColor: colors.shadow,
+        },
+      ]}
+    >
       {TABS.map((tab) => {
         const isActive = tab.key === active;
         return (
           <TouchableOpacity
             key={tab.key}
             style={styles.tab}
-            activeOpacity={0.78}
+            activeOpacity={0.82}
             onPress={() => {
               playFeedback('tap');
               onChange(tab.key);
             }}
           >
-            <View style={[styles.iconWrap, isActive && styles.iconWrapActive]}>
-              <Ionicons name={tab.icon} size={19} color={isActive ? colors.white : colors.muted} />
-            </View>
-            <Text style={[styles.label, isActive && styles.labelActive]}>{tab.label}</Text>
+            {isActive ? (
+              <LinearGradient
+                colors={['#B39DFF', '#7C3AED', '#5B21B6']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[styles.activePill, { shadowColor: colors.shadow }]}
+              >
+                <View style={styles.pillShine} />
+                <View style={styles.pillBorder} />
+                <Ionicons name={tab.activeIcon} size={18} color="#FFFFFF" />
+              </LinearGradient>
+            ) : (
+              <View style={styles.inactivePill}>
+                <Ionicons name={tab.icon} size={18} color={colors.muted} />
+              </View>
+            )}
+            <Text style={[styles.label, { color: isActive ? colors.purple[700] : colors.muted }, isActive && styles.labelActive]}>
+              {tab.label}
+            </Text>
           </TouchableOpacity>
         );
       })}
@@ -42,20 +71,34 @@ export function BottomNav({ active, onChange }: { active: string; onChange: (key
 const styles = StyleSheet.create({
   wrap: {
     position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
+    left: 12,
+    right: 12,
     flexDirection: 'row',
-    backgroundColor: colors.white,
-    paddingTop: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    ...shadow.floating,
+    borderRadius: 24,
+    paddingVertical: 7,
+    paddingHorizontal: 6,
+    borderWidth: 1,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.22,
+    shadowRadius: 24,
+    elevation: 18,
   },
-  tab: { flex: 1, alignItems: 'center', paddingVertical: 5, gap: 3 },
-  iconWrap: { width: 38, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full },
-  iconWrapActive: { backgroundColor: colors.purple[500] },
-  label: { fontFamily: fonts.bodyMedium, fontSize: 10, color: colors.muted },
-  labelActive: { color: colors.purple[700], fontFamily: fonts.headingSemi },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 },
+  activePill: {
+    width: 46,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.4,
+    shadowRadius: 10,
+    elevation: 10,
+  },
+  pillShine: { position: 'absolute', top: 0, left: 0, right: 0, height: '48%', backgroundColor: 'rgba(255,255,255,0.28)' },
+  pillBorder: { ...StyleSheet.absoluteFillObject, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' },
+  inactivePill: { width: 46, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  label: { fontFamily: fonts.headingSemi, fontSize: 10.5 },
+  labelActive: { fontFamily: fonts.headingExtraBold },
 });

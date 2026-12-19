@@ -5,12 +5,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { AppHeader } from '../components/AppHeader';
 import { BottomNav } from '../components/BottomNav';
 import { userProfile } from '../data/mock';
-import { colors, fonts, radius, spacing, shadow } from '../theme';
+import { useTheme, fonts, radius, spacing } from '../theme';
 import { playFeedback } from '../utils/feedback';
 
-type Props = {
-  onGo: (screen: 'home' | 'community' | 'analytics' | 'plans' | 'bookmarks' | 'weakTopics' | 'reminders' | 'purchases' | 'settings') => void;
-};
+type Props = { onGo: (screen: string) => void };
 
 const ROWS = [
   { key: 'personal', icon: 'person-outline', label: '1. Personal details' },
@@ -26,6 +24,8 @@ const ROWS = [
 ] as const;
 
 export function ProfileScreen({ onGo }: Props) {
+  const { colors } = useTheme();
+
   const handleRow = (key: string) => {
     playFeedback('tap');
     if (key === 'purchases') onGo('purchases');
@@ -38,55 +38,45 @@ export function ProfileScreen({ onGo }: Props) {
   };
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { backgroundColor: colors.bg }]}>
       <AppHeader title="Profile & Account" onBuy={() => onGo('plans')} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 130 }}>
-        <View style={styles.profileCard}>
-          <View style={styles.avatarWrap}>
-            <LinearGradient
-              colors={['#A78BFA', '#7C3AED', '#5B21B6']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.avatarGrad}
-            >
+        <View style={[styles.profileCard, { backgroundColor: colors.card, borderColor: colors.border, shadowColor: colors.shadow }]}>
+          <View style={[styles.avatarWrap, { borderColor: colors.card, shadowColor: colors.shadow }]}>
+            <LinearGradient colors={['#A78BFA', '#7C3AED', '#5B21B6']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.avatarGrad}>
               <Text style={styles.avatarInitial}>{userProfile.avatarInitial}</Text>
             </LinearGradient>
-            <View style={styles.avatarOnline} />
+            <View style={[styles.avatarOnline, { borderColor: colors.card }]} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.name}>{userProfile.name}</Text>
-            <Text style={styles.phone}>{userProfile.phone}</Text>
-            <View style={styles.batchPill}>
-              <Text style={styles.batchText}>
-                {userProfile.registeredYearLabel} · {userProfile.college}
-              </Text>
+            <Text style={[styles.name, { color: colors.navy }]}>{userProfile.name}</Text>
+            <Text style={[styles.phone, { color: colors.muted }]}>{userProfile.phone}</Text>
+            <View style={[styles.batchPill, { backgroundColor: colors.cardAlt }]}>
+              <Text style={[styles.batchText, { color: colors.purple[700] }]}>{userProfile.registeredYearLabel} · {userProfile.college}</Text>
             </View>
           </View>
         </View>
 
-        <View style={styles.menuCard}>
+        <View style={[styles.menuCard, { backgroundColor: colors.card, borderColor: colors.border, shadowColor: colors.shadow }]}>
           {ROWS.map((r, i) => (
             <TouchableOpacity
               key={r.key}
-              style={[styles.row, i < ROWS.length - 1 && styles.rowDivider]}
-              activeOpacity={0.78}
+              style={[styles.row, i < ROWS.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }]}
+              activeOpacity={0.8}
               onPress={() => handleRow(r.key)}
             >
-              <View style={styles.rowIcon}>
+              <View style={[styles.rowIcon, { backgroundColor: colors.purple[50] }]}>
                 <Ionicons name={r.icon as any} size={19} color={colors.purple[600]} />
               </View>
-              <Text style={styles.rowLabel}>{r.label}</Text>
+              <Text style={[styles.rowLabel, { color: colors.navy }]}>{r.label}</Text>
               <Ionicons name="chevron-forward" size={17} color={colors.muted} />
             </TouchableOpacity>
           ))}
         </View>
 
-        <TouchableOpacity
-          style={styles.logout}
-          activeOpacity={0.85}
-          onPress={() => playFeedback('tap')}
-        >
-          <Text style={styles.logoutText}>Log out</Text>
+        <TouchableOpacity style={[styles.logout, { backgroundColor: colors.card, borderColor: colors.purple[300] }]} activeOpacity={0.85} onPress={() => playFeedback('tap')}>
+          <Ionicons name="log-out-outline" size={18} color={colors.purple[600]} />
+          <Text style={[styles.logoutText, { color: colors.purple[700] }]}>Log out</Text>
         </TouchableOpacity>
       </ScrollView>
 
@@ -94,6 +84,7 @@ export function ProfileScreen({ onGo }: Props) {
         active="profile"
         onChange={(key) => {
           if (key === 'home') onGo('home');
+          if (key === 'subjects') onGo('subjects');
           if (key === 'community') onGo('community');
           if (key === 'analytics') onGo('analytics');
         }}
@@ -103,83 +94,20 @@ export function ProfileScreen({ onGo }: Props) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
-  profileCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    margin: spacing.lg,
-    backgroundColor: colors.white,
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-    ...shadow.card,
-  },
-  avatarWrap: {
-    width: 66,
-    height: 66,
-    borderRadius: 33,
-    borderWidth: 3,
-    borderColor: '#FFFFFF',
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#7C3AED',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 14,
-    elevation: 12,
-  },
-  avatarGrad: { width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center' },
-  avatarInitial: { fontFamily: fonts.headingExtraBold, fontSize: 24, color: '#FFFFFF' },
-  avatarOnline: {
-    position: 'absolute',
-    bottom: 2,
-    right: 2,
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: colors.success,
-    borderWidth: 2.5,
-    borderColor: '#FFFFFF',
-  },
-  name: { fontFamily: fonts.headingBold, fontSize: 17, color: colors.purple[900] },
-  phone: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, marginTop: 2 },
-  batchPill: {
-    alignSelf: 'flex-start',
-    marginTop: 6,
-    backgroundColor: colors.purple[50],
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: radius.full,
-  },
-  batchText: { fontFamily: fonts.headingSemi, fontSize: 10, color: colors.purple[700] },
-  menuCard: {
-    marginHorizontal: spacing.lg,
-    backgroundColor: colors.white,
-    borderRadius: radius.xl,
-    overflow: 'hidden',
-    ...shadow.card,
-  },
+  root: { flex: 1 },
+  profileCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, margin: spacing.lg, borderRadius: radius.xl, padding: spacing.lg, borderWidth: 1, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.12, shadowRadius: 14, elevation: 5 },
+  avatarWrap: { width: 66, height: 66, borderRadius: 33, borderWidth: 3, alignItems: 'center', justifyContent: 'center', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.35, shadowRadius: 14, elevation: 12 },
+  avatarGrad: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  avatarInitial: { fontFamily: fonts.headingExtraBold, fontSize: 23, color: '#fff' },
+  avatarOnline: { position: 'absolute', bottom: 2, right: 2, width: 14, height: 14, borderRadius: 7, backgroundColor: '#22C55E', borderWidth: 2.5 },
+  name: { fontFamily: fonts.headingBold, fontSize: 17 },
+  phone: { fontFamily: fonts.body, fontSize: 12, marginTop: 2 },
+  batchPill: { alignSelf: 'flex-start', marginTop: 6, paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.full },
+  batchText: { fontFamily: fonts.headingBold, fontSize: 10 },
+  menuCard: { marginHorizontal: spacing.lg, borderRadius: radius.xl, overflow: 'hidden', borderWidth: 1, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.12, shadowRadius: 14, elevation: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
-  rowDivider: { borderBottomWidth: 1, borderBottomColor: colors.border },
-  rowIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.md,
-    backgroundColor: colors.purple[50],
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rowLabel: { flex: 1, fontFamily: fonts.headingSemi, fontSize: 13, color: colors.navy },
-  logout: {
-    marginHorizontal: spacing.lg,
-    marginTop: spacing.lg,
-    backgroundColor: colors.white,
-    borderRadius: radius.lg,
-    paddingVertical: 13,
-    alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: colors.purple[300],
-  },
-  logoutText: { fontFamily: fonts.headingBold, fontSize: 14, color: colors.purple[700] },
+  rowIcon: { width: 36, height: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  rowLabel: { flex: 1, fontFamily: fonts.headingSemi, fontSize: 13 },
+  logout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginHorizontal: spacing.lg, marginTop: spacing.lg, borderRadius: radius.lg, paddingVertical: 13, borderWidth: 1.5 },
+  logoutText: { fontFamily: fonts.headingBold, fontSize: 14 },
 });
