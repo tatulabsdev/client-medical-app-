@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
+import { Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Poppins_700Bold, Poppins_800ExtraBold } from '@expo-google-fonts/poppins';
 
@@ -43,7 +43,7 @@ type Screen =
   | { name: 'settings' };
 
 function AppInner() {
-  const { colors, isDark } = useTheme();
+  const { isDark } = useTheme();
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
 
   const go = (name: any) => setScreen({ name });
@@ -127,19 +127,14 @@ function AppInner() {
 }
 
 export default function App() {
-  const [loaded] = useFonts({
-    ...Ionicons.font,
-    Poppins_700Bold,
-    Poppins_800ExtraBold,
-  });
-
-  if (!loaded) {
-    return (
-      <View style={styles.loader}>
-        <ActivityIndicator size="large" color="#7C3AED" />
-      </View>
-    );
-  }
+  // Fire-and-forget font registration:
+  // - Web: fonts are self-hosted via CSS @font-face injected into dist/index.html (0 network blocking)
+  // - Native: fonts are bundled locally by Expo (loads fast, non-blocking)
+  useFonts(
+    Platform.OS === 'web'
+      ? {}
+      : { ...Ionicons.font, Poppins_700Bold, Poppins_800ExtraBold }
+  );
 
   return (
     <SafeAreaProvider>
@@ -151,7 +146,3 @@ export default function App() {
     </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  loader: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F7F5FD' },
-});
