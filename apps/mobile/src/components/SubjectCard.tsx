@@ -9,17 +9,18 @@ type Props = {
   completed: number;
   accent: string;
   index: number;
+  onPress?: () => void;
 };
 
-export function SubjectCard({ name, topics, completed, accent, index }: Props) {
-  const pct = Math.round((completed / topics) * 100);
+export function SubjectCard({ name, topics, completed, accent, index, onPress }: Props) {
+  const pct = Math.max(1, Math.round((completed / topics) * 100));
   const anim = useRef(new Animated.Value(0)).current;
   const slide = useRef(new Animated.Value(16)).current;
 
   useEffect(() => {
     Animated.parallel([
-      Animated.timing(anim, { toValue: 1, duration: 500, delay: index * 90, useNativeDriver: false }),
-      Animated.timing(slide, { toValue: 0, duration: 500, delay: index * 90, useNativeDriver: true }),
+      Animated.timing(anim, { toValue: 1, duration: 500, delay: index * 80, useNativeDriver: false }),
+      Animated.timing(slide, { toValue: 0, duration: 500, delay: index * 80, useNativeDriver: true }),
     ]).start();
   }, []);
 
@@ -27,7 +28,7 @@ export function SubjectCard({ name, topics, completed, accent, index }: Props) {
 
   return (
     <Animated.View style={[styles.card, { opacity: anim, transform: [{ translateY: slide }] }]}>
-      <TouchableOpacity activeOpacity={0.88} style={styles.press}>
+      <TouchableOpacity activeOpacity={0.88} style={styles.press} onPress={onPress}>
         <View style={[styles.accentBar, { backgroundColor: accent }]} />
         <View style={styles.content}>
           <View style={styles.topRow}>

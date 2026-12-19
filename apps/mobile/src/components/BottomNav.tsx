@@ -11,16 +11,16 @@ const TABS = [
   { key: 'profile', label: 'Profile', icon: 'person' as const },
 ];
 
-export function BottomNav({ active = 'home', onChange }: { active?: string; onChange?: (k: string) => void }) {
+export function BottomNav({ active, onChange }: { active: string; onChange: (key: string) => void }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
       {TABS.map((tab) => {
         const isActive = tab.key === active;
         return (
-          <TouchableOpacity key={tab.key} style={styles.tab} activeOpacity={0.7} onPress={() => onChange?.(tab.key)}>
+          <TouchableOpacity key={tab.key} style={styles.tab} activeOpacity={0.75} onPress={() => onChange(tab.key)}>
             <View style={[styles.iconWrap, isActive && styles.iconWrapActive]}>
-              <Ionicons name={tab.icon} size={20} color={isActive ? colors.white : colors.muted} />
+              <Ionicons name={tab.icon} size={19} color={isActive ? colors.white : colors.muted} />
             </View>
             <Text style={[styles.label, isActive && styles.labelActive]}>{tab.label}</Text>
           </TouchableOpacity>
@@ -40,11 +40,8 @@ const styles = StyleSheet.create({
     borderTopWidth: 1, borderTopColor: colors.border,
     ...shadow.floating,
   },
-  tab: { flex: 1, alignItems: 'center', paddingVertical: 6, gap: 3 },
-  iconWrap: {
-    width: 40, height: 32, alignItems: 'center', justifyContent: 'center',
-    borderRadius: radius.full,
-  },
+  tab: { flex: 1, alignItems: 'center', paddingVertical: 5, gap: 3 },
+  iconWrap: { width: 38, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full },
   iconWrapActive: { backgroundColor: colors.purple[500] },
   label: { fontFamily: fonts.bodyMedium, fontSize: 10, color: colors.muted },
   labelActive: { color: colors.purple[700], fontFamily: fonts.headingSemi },

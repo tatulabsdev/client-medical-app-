@@ -4,31 +4,52 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fonts, radius, spacing, shadow } from '../theme';
 
-export function AppHeader() {
+type Props = {
+  title?: string;
+  showBack?: boolean;
+  onBack?: () => void;
+  onProfile?: () => void;
+  onBuy?: () => void;
+};
+
+export function AppHeader({ title = 'MBBS Study', showBack, onBack, onProfile, onBuy }: Props) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.wrap, { paddingTop: insets.top + 8 }]}>
       <View style={styles.row}>
         <View style={styles.left}>
-          <TouchableOpacity style={styles.iconBtn} activeOpacity={0.7}>
-            <Ionicons name="menu" size={24} color={colors.navy} />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.avatar} activeOpacity={0.85}>
+          {showBack ? (
+            <TouchableOpacity style={styles.iconBtn} onPress={onBack} activeOpacity={0.7}>
+              <Ionicons name="arrow-back" size={22} color={colors.navy} />
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity style={styles.iconBtn} activeOpacity={0.7}>
+              <Ionicons name="menu" size={24} color={colors.navy} />
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity style={styles.avatar} activeOpacity={0.85} onPress={onProfile}>
             <Text style={styles.avatarText}>A</Text>
+            <View style={styles.onlineDot} />
           </TouchableOpacity>
         </View>
 
         <View style={styles.center}>
           <View style={styles.logo}>
-            <Ionicons name="medical" size={18} color={colors.purple[500]} />
+            <Ionicons name="medical" size={16} color={colors.purple[500]} />
           </View>
-          <Text style={styles.title}>MBBS Study</Text>
+          <Text style={styles.title} numberOfLines={1}>{title}</Text>
         </View>
 
-        <TouchableOpacity style={styles.buyPill} activeOpacity={0.85}>
-          <Ionicons name="diamond" size={13} color={colors.white} />
-          <Text style={styles.buyText}>Buy</Text>
-        </TouchableOpacity>
+        <View style={styles.right}>
+          <TouchableOpacity style={styles.iconBtn} activeOpacity={0.7}>
+            <Ionicons name="notifications-outline" size={22} color={colors.navy} />
+            <View style={styles.bellBadge} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.buyPill} activeOpacity={0.85} onPress={onBuy}>
+            <Ionicons name="diamond" size={12} color={colors.white} />
+            <Text style={styles.buyText}>Buy</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </View>
   );
@@ -43,8 +64,9 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  left: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  iconBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full },
+  left: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  right: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  iconBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full },
   avatar: {
     width: 36, height: 36, borderRadius: radius.full,
     backgroundColor: colors.purple[100],
@@ -53,19 +75,28 @@ const styles = StyleSheet.create({
     ...shadow.card,
   },
   avatarText: { fontFamily: fonts.headingBold, color: colors.purple[700], fontSize: 14 },
-  center: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  onlineDot: {
+    position: 'absolute', bottom: 0, right: 0,
+    width: 9, height: 9, borderRadius: 5,
+    backgroundColor: colors.success, borderWidth: 1.5, borderColor: colors.white,
+  },
+  center: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, justifyContent: 'center' },
   logo: {
-    width: 32, height: 32, borderRadius: radius.md,
+    width: 30, height: 30, borderRadius: radius.md,
     backgroundColor: colors.purple[50],
     alignItems: 'center', justifyContent: 'center',
   },
-  title: { fontFamily: fonts.headingBold, fontSize: 16, color: colors.purple[900] },
+  title: { fontFamily: fonts.headingBold, fontSize: 15, color: colors.purple[900], maxWidth: 130 },
+  bellBadge: {
+    position: 'absolute', top: 8, right: 8,
+    width: 8, height: 8, borderRadius: 4, backgroundColor: colors.coral[500],
+  },
   buyPill: {
     flexDirection: 'row', alignItems: 'center', gap: 4,
     backgroundColor: colors.purple[500],
-    paddingHorizontal: spacing.md, paddingVertical: 8,
+    paddingHorizontal: spacing.md, paddingVertical: 7,
     borderRadius: radius.full,
     ...shadow.floating,
   },
-  buyText: { fontFamily: fonts.headingSemi, fontSize: 13, color: colors.white },
+  buyText: { fontFamily: fonts.headingSemi, fontSize: 12, color: colors.white },
 });
