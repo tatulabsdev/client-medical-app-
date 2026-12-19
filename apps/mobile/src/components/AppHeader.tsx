@@ -1,9 +1,11 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, fonts, radius, spacing, shadow } from '../theme';
 import { playFeedback } from '../utils/feedback';
+import { userProfile } from '../data/mock';
 
 type Props = {
   title?: string;
@@ -39,11 +41,18 @@ export function AppHeader({ title = 'MBBS Study', showBack, onBack, onProfile, o
           )}
 
           <TouchableOpacity
-            style={styles.avatar}
-            activeOpacity={0.85}
+            style={styles.avatarWrap}
+            activeOpacity={0.88}
             onPress={() => { playFeedback('tap'); onProfile?.(); }}
           >
-            <Ionicons name="person" size={16} color={colors.purple[700]} />
+            <LinearGradient
+              colors={['#A78BFA', '#7C3AED', '#5B21B6']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.avatarGrad}
+            >
+              <Text style={styles.avatarInitial}>{userProfile.avatarInitial}</Text>
+            </LinearGradient>
             <View style={styles.onlineDot} />
           </TouchableOpacity>
         </View>
@@ -62,13 +71,23 @@ export function AppHeader({ title = 'MBBS Study', showBack, onBack, onProfile, o
             <Ionicons name="notifications-outline" size={21} color={colors.navy} />
             <View style={styles.bellBadge} />
           </TouchableOpacity>
+
           <TouchableOpacity
-            style={styles.buyPill}
-            activeOpacity={0.88}
+            style={styles.buyWrap}
+            activeOpacity={0.9}
             onPress={() => { playFeedback('tap'); onBuy?.(); }}
           >
-            <Ionicons name="diamond" size={11} color={colors.white} />
-            <Text style={styles.buyText}>Buy</Text>
+            <LinearGradient
+              colors={['#A78BFA', '#7C3AED', '#5B21B6']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.buyPill}
+            >
+              <View style={styles.buyShine} />
+              <View style={styles.buyBorder} />
+              <Ionicons name="diamond" size={11} color="#fff" />
+              <Text style={styles.buyText}>Buy</Text>
+            </LinearGradient>
           </TouchableOpacity>
         </View>
       </View>
@@ -85,63 +104,56 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  left: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  right: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  left: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  right: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   iconBtn: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full },
-  avatar: {
-    width: 34,
-    height: 34,
-    borderRadius: radius.full,
-    backgroundColor: colors.purple[100],
+
+  avatarWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 2.5,
+    borderColor: '#FFFFFF',
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: colors.purple[400],
-    ...shadow.card,
+    shadowColor: '#7C3AED',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 10,
+    elevation: 10,
+  },
+  avatarGrad: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarInitial: {
+    fontFamily: fonts.headingExtraBold,
+    fontSize: 16,
+    color: '#FFFFFF',
   },
   onlineDot: {
     position: 'absolute',
     bottom: -1,
     right: -1,
-    width: 9,
-    height: 9,
-    borderRadius: 5,
+    width: 11,
+    height: 11,
+    borderRadius: 6,
     backgroundColor: colors.success,
-    borderWidth: 1.5,
-    borderColor: colors.white,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
   },
+
   center: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, justifyContent: 'center' },
-  logoBox: {
-    width: 26,
-    height: 26,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  crossH: {
-    position: 'absolute',
-    width: 20,
-    height: 7,
-    borderRadius: 2,
-    backgroundColor: colors.purple[500],
-  },
-  crossV: {
-    position: 'absolute',
-    width: 7,
-    height: 20,
-    borderRadius: 2,
-    backgroundColor: colors.purple[500],
-  },
-  crossCoral: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.coral[500],
-  },
+  logoBox: { width: 26, height: 26, alignItems: 'center', justifyContent: 'center', position: 'relative' },
+  crossH: { position: 'absolute', width: 20, height: 7, borderRadius: 2, backgroundColor: colors.purple[500] },
+  crossV: { position: 'absolute', width: 7, height: 20, borderRadius: 2, backgroundColor: colors.purple[500] },
+  crossCoral: { position: 'absolute', bottom: 0, right: 0, width: 6, height: 6, borderRadius: 3, backgroundColor: colors.coral[500] },
   title: { fontFamily: fonts.headingBold, fontSize: 15, color: colors.purple[900], maxWidth: 125 },
+
   bellBadge: {
     position: 'absolute',
     top: 7,
@@ -151,15 +163,30 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: colors.coral[500],
   },
+
+  buyWrap: { borderRadius: radius.full, overflow: 'hidden', ...shadow.floating },
   buyPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: colors.purple[500],
-    paddingHorizontal: 10,
-    paddingVertical: 7,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderRadius: radius.full,
-    ...shadow.floating,
+    overflow: 'hidden',
   },
-  buyText: { fontFamily: fonts.headingSemi, fontSize: 11, color: colors.white },
+  buyShine: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '48%',
+    backgroundColor: 'rgba(255,255,255,0.25)',
+  },
+  buyBorder: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.5)',
+  },
+  buyText: { fontFamily: fonts.headingBold, fontSize: 11.5, color: '#FFFFFF' },
 });

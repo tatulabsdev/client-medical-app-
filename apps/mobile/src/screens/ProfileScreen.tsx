@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { AppHeader } from '../components/AppHeader';
 import { BottomNav } from '../components/BottomNav';
 import { userProfile } from '../data/mock';
@@ -41,8 +42,16 @@ export function ProfileScreen({ onGo }: Props) {
       <AppHeader title="Profile & Account" onBuy={() => onGo('plans')} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 130 }}>
         <View style={styles.profileCard}>
-          <View style={styles.avatarBig}>
-            <Ionicons name="person" size={28} color={colors.purple[700]} />
+          <View style={styles.avatarWrap}>
+            <LinearGradient
+              colors={['#A78BFA', '#7C3AED', '#5B21B6']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.avatarGrad}
+            >
+              <Text style={styles.avatarInitial}>{userProfile.avatarInitial}</Text>
+            </LinearGradient>
+            <View style={styles.avatarOnline} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.name}>{userProfile.name}</Text>
@@ -79,15 +88,6 @@ export function ProfileScreen({ onGo }: Props) {
         >
           <Text style={styles.logoutText}>Log out</Text>
         </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.delete}
-          activeOpacity={0.85}
-          onPress={() => playFeedback('error')}
-        >
-          <Ionicons name="trash-outline" size={16} color="#fff" />
-          <Text style={styles.deleteText}>Delete Account</Text>
-        </TouchableOpacity>
       </ScrollView>
 
       <BottomNav
@@ -114,16 +114,33 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     ...shadow.card,
   },
-  avatarBig: {
-    width: 60,
-    height: 60,
-    borderRadius: radius.full,
-    backgroundColor: colors.purple[100],
+  avatarWrap: {
+    width: 66,
+    height: 66,
+    borderRadius: 33,
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 3,
-    borderColor: colors.white,
-    ...shadow.card,
+    shadowColor: '#7C3AED',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 14,
+    elevation: 12,
+  },
+  avatarGrad: { width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center' },
+  avatarInitial: { fontFamily: fonts.headingExtraBold, fontSize: 24, color: '#FFFFFF' },
+  avatarOnline: {
+    position: 'absolute',
+    bottom: 2,
+    right: 2,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: colors.success,
+    borderWidth: 2.5,
+    borderColor: '#FFFFFF',
   },
   name: { fontFamily: fonts.headingBold, fontSize: 17, color: colors.purple[900] },
   phone: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, marginTop: 2 },
@@ -153,7 +170,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rowLabel: { flex: 1, fontFamily: fonts.headingMedium, fontSize: 13, color: colors.navy },
+  rowLabel: { flex: 1, fontFamily: fonts.headingSemi, fontSize: 13, color: colors.navy },
   logout: {
     marginHorizontal: spacing.lg,
     marginTop: spacing.lg,
@@ -161,20 +178,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     paddingVertical: 13,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.purple[200],
+    borderWidth: 1.5,
+    borderColor: colors.purple[300],
   },
-  logoutText: { fontFamily: fonts.headingSemi, fontSize: 14, color: colors.purple[600] },
-  delete: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    marginHorizontal: spacing.lg,
-    marginTop: spacing.md,
-    backgroundColor: colors.danger,
-    borderRadius: radius.lg,
-    paddingVertical: 13,
-  },
-  deleteText: { fontFamily: fonts.headingSemi, fontSize: 14, color: '#fff' },
+  logoutText: { fontFamily: fonts.headingBold, fontSize: 14, color: colors.purple[700] },
 });

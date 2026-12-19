@@ -3,6 +3,8 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { AppHeader } from '../components/AppHeader';
 import { DiagramView } from '../components/DiagramView';
+import { GlassButton } from '../components/GlassButton';
+import { PressableScale } from '../components/PressableScale';
 import { Question } from '../data/mock';
 import { colors, fonts, radius, spacing, shadow } from '../theme';
 import { playFeedback } from '../utils/feedback';
@@ -51,30 +53,27 @@ export function QuestionDetailScreen({ question, onBack, onProfile, onBuy }: Pro
           <Text style={styles.paragraph}>{question.keyPoints}</Text>
 
           {!question.isFree && !showAnswer && (
-            <TouchableOpacity
-              style={styles.unlockBtn}
-              activeOpacity={0.88}
-              onPress={() => {
-                playFeedback('tap');
-                onBuy();
-              }}
-            >
-              <Ionicons name="lock-closed" size={15} color="#fff" />
-              <Text style={styles.unlockText}>Unlock with Pro</Text>
-            </TouchableOpacity>
+            <GlassButton
+              label="Unlock with Pro"
+              icon="lock-closed"
+              variant="coral"
+              fullWidth
+              onPress={onBuy}
+              style={{ marginTop: spacing.lg }}
+            />
           )}
 
-          <TouchableOpacity
-            style={styles.showBtn}
-            activeOpacity={0.88}
+          <GlassButton
+            label={showAnswer ? 'Hide Answer' : 'Show Answer'}
+            icon={showAnswer ? 'eye-off-outline' : 'eye-outline'}
+            variant="primary"
+            fullWidth
             onPress={() => {
               playFeedback(showAnswer ? 'tap' : 'reveal');
               setShowAnswer((v) => !v);
             }}
-          >
-            <Ionicons name={showAnswer ? 'eye-off-outline' : 'eye-outline'} size={17} color="#fff" />
-            <Text style={styles.showBtnText}>{showAnswer ? 'Hide Answer' : 'Show Answer'}</Text>
-          </TouchableOpacity>
+            style={{ marginTop: spacing.lg }}
+          />
 
           {showAnswer && (
             <View style={styles.answerCard}>
@@ -84,52 +83,37 @@ export function QuestionDetailScreen({ question, onBack, onProfile, onBuy }: Pro
           )}
 
           <View style={styles.actionRow}>
-            <TouchableOpacity
-              style={[styles.actionBtn, liked && styles.actionActive]}
-              onPress={() => {
-                playFeedback('tap');
-                setLiked(!liked);
-                setDisliked(false);
-              }}
-              activeOpacity={0.8}
+            <PressableScale
+              style={styles.actionBtn}
+              onPress={() => { setLiked(!liked); setDisliked(false); }}
             >
-              <Ionicons name="thumbs-up-outline" size={19} color={liked ? colors.purple[500] : colors.navy} />
-              <Text style={styles.actionText}>Like</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.actionBtn, disliked && styles.actionActive]}
-              onPress={() => {
-                playFeedback('tap');
-                setDisliked(!disliked);
-                setLiked(false);
-              }}
-              activeOpacity={0.8}
+              <Ionicons name="thumbs-up-outline" size={19} color={liked ? colors.purple[600] : colors.navy} />
+              <Text style={[styles.actionText, liked && { color: colors.purple[700] }]}>Like</Text>
+            </PressableScale>
+
+            <PressableScale
+              style={styles.actionBtn}
+              onPress={() => { setDisliked(!disliked); setLiked(false); }}
             >
-              <Ionicons name="thumbs-down-outline" size={19} color={disliked ? colors.coral[500] : colors.navy} />
-              <Text style={styles.actionText}>Dislike</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.actionBtn, bookmarked && styles.actionActive]}
-              onPress={() => {
-                playFeedback('tap');
-                setBookmarked(!bookmarked);
-              }}
-              activeOpacity={0.8}
+              <Ionicons name="thumbs-down-outline" size={19} color={disliked ? colors.coral[600] : colors.navy} />
+              <Text style={[styles.actionText, disliked && { color: colors.coral[600] }]}>Dislike</Text>
+            </PressableScale>
+
+            <PressableScale
+              style={styles.actionBtn}
+              onPress={() => setBookmarked(!bookmarked)}
             >
-              <Ionicons name={bookmarked ? 'bookmark' : 'bookmark-outline'} size={19} color={bookmarked ? colors.purple[500] : colors.navy} />
-              <Text style={styles.actionText}>Save</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.actionBtn, flagged && styles.actionActive]}
-              onPress={() => {
-                playFeedback('tap');
-                setFlagged(!flagged);
-              }}
-              activeOpacity={0.8}
+              <Ionicons name={bookmarked ? 'bookmark' : 'bookmark-outline'} size={19} color={bookmarked ? colors.purple[600] : colors.navy} />
+              <Text style={[styles.actionText, bookmarked && { color: colors.purple[700] }]}>Save</Text>
+            </PressableScale>
+
+            <PressableScale
+              style={styles.actionBtn}
+              onPress={() => setFlagged(!flagged)}
             >
-              <Ionicons name="warning-outline" size={19} color={flagged ? colors.coral[500] : colors.navy} />
-              <Text style={styles.actionText}>Report</Text>
-            </TouchableOpacity>
+              <Ionicons name="warning-outline" size={19} color={flagged ? colors.coral[600] : colors.navy} />
+              <Text style={[styles.actionText, flagged && { color: colors.coral[600] }]}>Report</Text>
+            </PressableScale>
           </View>
 
           <View style={styles.refCard}>
@@ -140,17 +124,17 @@ export function QuestionDetailScreen({ question, onBack, onProfile, onBuy }: Pro
             </View>
           </View>
 
-          <TouchableOpacity
-            style={[styles.completeBtn, completed && styles.completeDone]}
-            activeOpacity={0.88}
+          <GlassButton
+            label={completed ? 'Completed' : 'Mark Complete'}
+            icon={completed ? 'checkmark-circle' : 'checkmark-circle-outline'}
+            variant={completed ? 'success' : 'primary'}
+            fullWidth
             onPress={() => {
               playFeedback(completed ? 'tap' : 'success');
               setCompleted(!completed);
             }}
-          >
-            <Ionicons name={completed ? 'checkmark-circle' : 'checkmark-circle-outline'} size={18} color="#fff" />
-            <Text style={styles.completeText}>{completed ? 'Completed' : 'Mark Complete'}</Text>
-          </TouchableOpacity>
+            style={{ marginTop: spacing.lg }}
+          />
         </View>
       </ScrollView>
     </View>
@@ -162,13 +146,13 @@ const styles = StyleSheet.create({
   badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: spacing.lg, marginTop: spacing.lg },
   codeBadge: { backgroundColor: colors.coral[200], paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full },
   codeText: { fontFamily: fonts.headingSemi, fontSize: 10, color: colors.coral[600] },
-  freeBadge: { backgroundColor: colors.success + '22', paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full },
-  freeText: { fontFamily: fonts.headingBold, fontSize: 10, color: '#059669' },
+  freeBadge: { backgroundColor: '#DCFCE7', paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full },
+  freeText: { fontFamily: fonts.headingBold, fontSize: 10, color: '#047857' },
   proBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: colors.purple[500],
+    backgroundColor: colors.purple[600],
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: radius.full,
@@ -176,32 +160,9 @@ const styles = StyleSheet.create({
   proText: { fontFamily: fonts.headingBold, fontSize: 10, color: '#fff' },
   body: { paddingHorizontal: spacing.lg, marginTop: spacing.lg },
   title: { fontFamily: fonts.headingBold, fontSize: 18, color: colors.purple[900] },
-  subjectLine: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, marginTop: 4, marginBottom: spacing.lg },
+  subjectLine: { fontFamily: fonts.body, fontSize: 12.5, color: colors.muted, marginTop: 4, marginBottom: spacing.lg },
   sectionLabel: { fontFamily: fonts.headingSemi, fontSize: 13, color: colors.purple[700], marginBottom: 6 },
-  paragraph: { fontFamily: fonts.body, fontSize: 13.5, color: colors.navy, lineHeight: 20 },
-  unlockBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 7,
-    backgroundColor: colors.coral[500],
-    borderRadius: radius.lg,
-    paddingVertical: 12,
-    marginTop: spacing.lg,
-  },
-  unlockText: { fontFamily: fonts.headingSemi, fontSize: 14, color: '#fff' },
-  showBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    backgroundColor: colors.purple[500],
-    borderRadius: radius.lg,
-    paddingVertical: 14,
-    marginTop: spacing.lg,
-    ...shadow.floating,
-  },
-  showBtnText: { fontFamily: fonts.headingSemi, fontSize: 14, color: '#fff' },
+  paragraph: { fontFamily: fonts.body, fontSize: 13.5, color: colors.navy, lineHeight: 20.5 },
   answerCard: {
     backgroundColor: colors.white,
     borderRadius: radius.xl,
@@ -215,14 +176,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    backgroundColor: colors.white,
+    backgroundColor: 'rgba(255,255,255,0.92)',
     borderRadius: radius.lg,
     paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth: 1.2,
+    borderColor: 'rgba(124,58,237,0.22)',
+    shadowColor: '#7C3AED',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    elevation: 4,
   },
-  actionActive: { borderColor: colors.purple[300], backgroundColor: colors.purple[50] },
-  actionText: { fontFamily: fonts.bodyMedium, fontSize: 10, color: colors.navy },
+  actionText: { fontFamily: fonts.headingSemi, fontSize: 10, color: colors.navy },
   refCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -235,16 +200,4 @@ const styles = StyleSheet.create({
   },
   refLabel: { fontFamily: fonts.headingSemi, fontSize: 11, color: colors.purple[700] },
   refText: { fontFamily: fonts.body, fontSize: 12, color: colors.navy, marginTop: 2 },
-  completeBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    backgroundColor: colors.purple[500],
-    borderRadius: radius.lg,
-    paddingVertical: 14,
-    marginTop: spacing.lg,
-  },
-  completeDone: { backgroundColor: '#059669' },
-  completeText: { fontFamily: fonts.headingBold, fontSize: 14, color: '#fff' },
 });

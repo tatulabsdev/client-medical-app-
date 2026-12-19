@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppHeader } from '../components/AppHeader';
+import { GlassButton } from '../components/GlassButton';
 import { plans } from '../data/mock';
 import { colors, fonts, radius, spacing, shadow } from '../theme';
 import { playFeedback } from '../utils/feedback';
@@ -42,28 +43,24 @@ export function PlansScreen({ onBack, onProfile }: Props) {
                     <Text style={[styles.featureText, featured && { color: '#F5F3FF' }]}>{f}</Text>
                   </View>
                 ))}
-                <TouchableOpacity
-                  style={[styles.planBtn, featured && { backgroundColor: '#fff' }]}
-                  activeOpacity={0.88}
+                <GlassButton
+                  label={p.id === 'free' ? 'Continue for free' : 'Buy plan'}
+                  variant={featured ? 'coral' : 'primary'}
+                  fullWidth
                   onPress={() => playFeedback('success')}
-                >
-                  <Text style={[styles.planBtnText, featured && { color: colors.purple[700] }]}>
-                    {p.id === 'free' ? 'Continue for free' : 'Buy plan'}
-                  </Text>
-                </TouchableOpacity>
+                  style={{ marginTop: spacing.lg }}
+                />
               </View>
             );
           })}
 
           <View style={styles.couponCard}>
-            <Ionicons name="ticket-outline" size={20} color={colors.coral[500]} />
+            <Ionicons name="ticket-outline" size={20} color={colors.coral[600]} />
             <View style={{ flex: 1 }}>
               <Text style={styles.couponTitle}>Have a coupon?</Text>
               <Text style={styles.couponSub}>Referral, single-use and progressive offers supported.</Text>
             </View>
-            <TouchableOpacity style={styles.applyBtn} activeOpacity={0.85} onPress={() => playFeedback('tap')}>
-              <Text style={styles.applyText}>Apply</Text>
-            </TouchableOpacity>
+            <GlassButton label="Apply" variant="coral" small onPress={() => playFeedback('tap')} />
           </View>
         </View>
       </ScrollView>
@@ -75,7 +72,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   hero: { padding: spacing.lg },
   heroTitle: { fontFamily: fonts.headingExtraBold, fontSize: 20, color: colors.purple[900] },
-  heroSub: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, marginTop: 4, lineHeight: 18 },
+  heroSub: { fontFamily: fonts.body, fontSize: 12.5, color: colors.muted, marginTop: 4, lineHeight: 18 },
   pad: { paddingHorizontal: spacing.lg },
   planCard: {
     backgroundColor: colors.white,
@@ -99,15 +96,7 @@ const styles = StyleSheet.create({
   price: { fontFamily: fonts.headingExtraBold, fontSize: 26, color: colors.purple[700] },
   period: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, marginBottom: 5 },
   featureRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
-  featureText: { fontFamily: fonts.body, fontSize: 12, color: colors.navy },
-  planBtn: {
-    marginTop: spacing.lg,
-    backgroundColor: colors.purple[500],
-    borderRadius: radius.lg,
-    paddingVertical: 13,
-    alignItems: 'center',
-  },
-  planBtnText: { fontFamily: fonts.headingBold, fontSize: 14, color: '#fff' },
+  featureText: { fontFamily: fonts.body, fontSize: 12.5, color: colors.navy },
   couponCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -119,7 +108,5 @@ const styles = StyleSheet.create({
     ...shadow.card,
   },
   couponTitle: { fontFamily: fonts.headingSemi, fontSize: 13, color: colors.navy },
-  couponSub: { fontFamily: fonts.body, fontSize: 11, color: colors.muted, marginTop: 2 },
-  applyBtn: { backgroundColor: colors.coral[500], paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: radius.full },
-  applyText: { fontFamily: fonts.headingSemi, fontSize: 12, color: '#fff' },
+  couponSub: { fontFamily: fonts.body, fontSize: 11.5, color: colors.muted, marginTop: 2 },
 });

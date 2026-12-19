@@ -7,6 +7,8 @@ import { StreakCard } from '../components/StreakCard';
 import { SubjectCard } from '../components/SubjectCard';
 import { YearTabBar } from '../components/YearTabBar';
 import { BottomNav } from '../components/BottomNav';
+import { GlassButton } from '../components/GlassButton';
+import { PressableScale } from '../components/PressableScale';
 import {
   subjectsByYear,
   years,
@@ -28,10 +30,10 @@ type Props = {
 const QUICK_TILES = [
   { key: 'bookmarks', label: 'Bookmarks', sub: 'Saved questions', icon: 'bookmark-outline', color: '#7C3AED', bg: '#F5F3FF' },
   { key: 'weakTopics', label: 'Weak Topics', sub: 'AI detected', icon: 'warning-outline', color: '#F0603D', bg: '#FDEDE7' },
-  { key: 'reminders', label: 'Reminders', sub: 'Break & study alerts', icon: 'alarm-outline', color: '#06B6D4', bg: '#ECFEFF' },
-  { key: 'purchases', label: 'My Purchases', sub: 'Plans & coupons', icon: 'diamond-outline', color: '#10B981', bg: '#ECFDF5' },
-  { key: 'analytics', label: 'Analytics', sub: 'Performance', icon: 'stats-chart-outline', color: '#6366F1', bg: '#EEF2FF' },
-  { key: 'settings', label: 'Settings', sub: 'Preferences', icon: 'settings-outline', color: '#8A8A9E', bg: '#F3F4F6' },
+  { key: 'reminders', label: 'Reminders', sub: 'Break & study alerts', icon: 'alarm-outline', color: '#0EA5E9', bg: '#E0F2FE' },
+  { key: 'purchases', label: 'My Purchases', sub: 'Plans & coupons', icon: 'diamond-outline', color: '#059669', bg: '#DCFCE7' },
+  { key: 'analytics', label: 'Analytics', sub: 'Performance', icon: 'stats-chart-outline', color: '#4F46E5', bg: '#E0E7FF' },
+  { key: 'settings', label: 'Settings', sub: 'Preferences', icon: 'settings-outline', color: '#4B4B63', bg: '#EEF0F6' },
 ] as const;
 
 export function HomeScreen({ onOpenSubject, onGo }: Props) {
@@ -59,7 +61,7 @@ export function HomeScreen({ onOpenSubject, onGo }: Props) {
             <Text style={styles.tagline}>Registered Year: {registeredYear?.name}</Text>
           </View>
           <View style={styles.regBadge}>
-            <Ionicons name="school-outline" size={13} color={colors.purple[600]} />
+            <Ionicons name="school-outline" size={13} color={colors.purple[700]} />
             <Text style={styles.regBadgeText}>{registeredYear?.short} Yr</Text>
           </View>
         </View>
@@ -79,21 +81,19 @@ export function HomeScreen({ onOpenSubject, onGo }: Props) {
         </View>
         <View style={styles.quickGrid}>
           {QUICK_TILES.map((t) => (
-            <TouchableOpacity
+            <PressableScale
               key={t.key}
-              style={styles.quickTile}
-              activeOpacity={0.86}
-              onPress={() => {
-                playFeedback('tap');
-                onGo(t.key as any);
-              }}
+              style={styles.quickTileWrap}
+              onPress={() => onGo(t.key as any)}
             >
-              <View style={[styles.quickIcon, { backgroundColor: t.bg }]}>
-                <Ionicons name={t.icon as any} size={20} color={t.color} />
+              <View style={styles.quickTile}>
+                <View style={[styles.quickIcon, { backgroundColor: t.bg }]}>
+                  <Ionicons name={t.icon as any} size={20} color={t.color} />
+                </View>
+                <Text style={styles.quickLabel}>{t.label}</Text>
+                <Text style={styles.quickSub}>{t.sub}</Text>
               </View>
-              <Text style={styles.quickLabel}>{t.label}</Text>
-              <Text style={styles.quickSub}>{t.sub}</Text>
-            </TouchableOpacity>
+            </PressableScale>
           ))}
         </View>
 
@@ -126,12 +126,7 @@ export function HomeScreen({ onOpenSubject, onGo }: Props) {
         </View>
         <View style={styles.pad}>
           {weakTopics.slice(0, 3).map((w) => (
-            <TouchableOpacity
-              key={w.id}
-              style={styles.weakRow}
-              activeOpacity={0.88}
-              onPress={() => { playFeedback('tap'); onGo('weakTopics'); }}
-            >
+            <View key={w.id} style={styles.weakRow}>
               <View style={styles.weakIcon}>
                 <Text style={styles.weakPct}>{w.accuracy}%</Text>
               </View>
@@ -139,10 +134,13 @@ export function HomeScreen({ onOpenSubject, onGo }: Props) {
                 <Text style={styles.weakTopic}>{w.topic}</Text>
                 <Text style={styles.weakSub}>{w.subject} · {w.questions} questions</Text>
               </View>
-              <View style={styles.drillBtn}>
-                <Text style={styles.drillText}>Drill</Text>
-              </View>
-            </TouchableOpacity>
+              <GlassButton
+                label="Drill"
+                variant="primary"
+                small
+                onPress={() => onGo('weakTopics')}
+              />
+            </View>
           ))}
         </View>
 
@@ -159,7 +157,7 @@ export function HomeScreen({ onOpenSubject, onGo }: Props) {
             onPress={() => { playFeedback('tap'); onGo('reminders'); }}
           >
             <View style={styles.reminderIcon}>
-              <Ionicons name="alarm-outline" size={20} color={colors.coral[500]} />
+              <Ionicons name="alarm-outline" size={20} color={colors.coral[600]} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.reminderTitle}>{remindersList[0].title}</Text>
@@ -179,19 +177,16 @@ export function HomeScreen({ onOpenSubject, onGo }: Props) {
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.bookmarkRow}>
           {bookmarkedQuestions.map((q) => (
-            <TouchableOpacity
-              key={q.id}
-              style={styles.bookmarkCard}
-              activeOpacity={0.88}
-              onPress={() => { playFeedback('tap'); onGo('bookmarks'); }}
-            >
-              <View style={styles.bookmarkTop}>
-                <Ionicons name="bookmark" size={15} color={colors.purple[500]} />
-                <Text style={styles.bookmarkCode}>{q.code}</Text>
+            <PressableScale key={q.id} onPress={() => onGo('bookmarks')}>
+              <View style={styles.bookmarkCard}>
+                <View style={styles.bookmarkTop}>
+                  <Ionicons name="bookmark" size={15} color={colors.purple[600]} />
+                  <Text style={styles.bookmarkCode}>{q.code}</Text>
+                </View>
+                <Text style={styles.bookmarkTitle} numberOfLines={2}>{q.diagramName}</Text>
+                <Text style={styles.bookmarkSub}>{q.subjectName}</Text>
               </View>
-              <Text style={styles.bookmarkTitle} numberOfLines={2}>{q.diagramName}</Text>
-              <Text style={styles.bookmarkSub}>{q.subjectName}</Text>
-            </TouchableOpacity>
+            </PressableScale>
           ))}
         </ScrollView>
 
@@ -247,7 +242,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
   },
   hello: { fontFamily: fonts.headingExtraBold, fontSize: 21, color: colors.purple[900] },
-  tagline: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, marginTop: 2 },
+  tagline: { fontFamily: fonts.body, fontSize: 12.5, color: colors.muted, marginTop: 2 },
   regBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -257,9 +252,9 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: colors.purple[200],
+    borderColor: colors.purple[300],
   },
-  regBadgeText: { fontFamily: fonts.headingSemi, fontSize: 11, color: colors.purple[700] },
+  regBadgeText: { fontFamily: fonts.headingBold, fontSize: 11, color: colors.purple[700] },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -269,21 +264,23 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   sectionTitle: { fontFamily: fonts.headingBold, fontSize: 16, color: colors.purple[900] },
-  sectionLink: { fontFamily: fonts.headingSemi, fontSize: 12, color: colors.purple[500] },
+  sectionLink: { fontFamily: fonts.headingBold, fontSize: 12, color: colors.purple[600] },
   countPill: { backgroundColor: colors.purple[50], paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.full },
-  countPillText: { fontFamily: fonts.headingSemi, fontSize: 10, color: colors.purple[700] },
+  countPillText: { fontFamily: fonts.headingBold, fontSize: 10, color: colors.purple[700] },
   quickGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     paddingHorizontal: spacing.lg,
     gap: spacing.sm,
   },
+  quickTileWrap: { width: '31.5%' },
   quickTile: {
-    width: '31.5%',
     backgroundColor: colors.white,
     borderRadius: radius.lg,
     padding: spacing.sm,
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(124,58,237,0.12)',
     ...shadow.card,
   },
   quickIcon: {
@@ -294,14 +291,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 6,
   },
-  quickLabel: { fontFamily: fonts.headingSemi, fontSize: 11, color: colors.navy, textAlign: 'center' },
-  quickSub: { fontFamily: fonts.body, fontSize: 9, color: colors.muted, textAlign: 'center', marginTop: 1 },
+  quickLabel: { fontFamily: fonts.headingBold, fontSize: 11, color: colors.navy, textAlign: 'center' },
+  quickSub: { fontFamily: fonts.body, fontSize: 9.5, color: colors.muted, textAlign: 'center', marginTop: 1 },
   subjectList: { paddingHorizontal: spacing.lg },
   pad: { paddingHorizontal: spacing.lg },
   weakRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.sm,
     backgroundColor: colors.white,
     borderRadius: radius.lg,
     padding: spacing.md,
@@ -309,18 +306,16 @@ const styles = StyleSheet.create({
     ...shadow.card,
   },
   weakIcon: {
-    width: 42,
-    height: 42,
+    width: 40,
+    height: 40,
     borderRadius: radius.full,
     backgroundColor: colors.coral[100],
     alignItems: 'center',
     justifyContent: 'center',
   },
-  weakPct: { fontFamily: fonts.headingBold, fontSize: 12, color: colors.coral[600] },
-  weakTopic: { fontFamily: fonts.headingSemi, fontSize: 13, color: colors.navy },
-  weakSub: { fontFamily: fonts.body, fontSize: 11, color: colors.muted, marginTop: 2 },
-  drillBtn: { backgroundColor: colors.purple[500], paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.full },
-  drillText: { fontFamily: fonts.headingSemi, fontSize: 11, color: colors.white },
+  weakPct: { fontFamily: fonts.headingExtraBold, fontSize: 12, color: colors.coral[600] },
+  weakTopic: { fontFamily: fonts.headingBold, fontSize: 13, color: colors.navy },
+  weakSub: { fontFamily: fonts.body, fontSize: 11.5, color: colors.muted, marginTop: 2 },
   reminderCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -338,22 +333,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  reminderTitle: { fontFamily: fonts.headingSemi, fontSize: 13, color: colors.navy },
-  reminderSub: { fontFamily: fonts.body, fontSize: 11, color: colors.muted, marginTop: 2 },
-  activeTag: { backgroundColor: '#ECFDF5', paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.full },
-  activeTagText: { fontFamily: fonts.headingBold, fontSize: 10, color: '#059669' },
+  reminderTitle: { fontFamily: fonts.headingBold, fontSize: 13, color: colors.navy },
+  reminderSub: { fontFamily: fonts.body, fontSize: 11.5, color: colors.muted, marginTop: 2 },
+  activeTag: { backgroundColor: '#DCFCE7', paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.full },
+  activeTagText: { fontFamily: fonts.headingBold, fontSize: 10, color: '#047857' },
   bookmarkRow: { paddingHorizontal: spacing.lg, gap: spacing.sm },
   bookmarkCard: {
-    width: 165,
+    width: 168,
     backgroundColor: colors.white,
     borderRadius: radius.xl,
     padding: spacing.md,
     ...shadow.card,
   },
   bookmarkTop: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 6 },
-  bookmarkCode: { fontFamily: fonts.headingSemi, fontSize: 10, color: colors.purple[600] },
-  bookmarkTitle: { fontFamily: fonts.headingSemi, fontSize: 12, color: colors.navy, lineHeight: 17 },
-  bookmarkSub: { fontFamily: fonts.body, fontSize: 10, color: colors.muted, marginTop: 6 },
+  bookmarkCode: { fontFamily: fonts.headingBold, fontSize: 10, color: colors.purple[600] },
+  bookmarkTitle: { fontFamily: fonts.headingSemi, fontSize: 12.5, color: colors.navy, lineHeight: 17 },
+  bookmarkSub: { fontFamily: fonts.body, fontSize: 10.5, color: colors.muted, marginTop: 6 },
   postCard: {
     backgroundColor: colors.white,
     borderRadius: radius.xl,
@@ -363,16 +358,16 @@ const styles = StyleSheet.create({
   },
   postTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
   postAvatar: {
-    width: 32,
-    height: 32,
+    width: 34,
+    height: 34,
     borderRadius: radius.full,
     backgroundColor: colors.purple[100],
     alignItems: 'center',
     justifyContent: 'center',
   },
   postAvatarText: { fontFamily: fonts.headingBold, color: colors.purple[700], fontSize: 13 },
-  postAuthor: { fontFamily: fonts.headingSemi, fontSize: 13, color: colors.navy },
-  postMeta: { fontFamily: fonts.body, fontSize: 11, color: colors.muted },
-  postBody: { fontFamily: fonts.body, fontSize: 12, color: colors.navy, lineHeight: 18 },
-  postStats: { fontFamily: fonts.bodyMedium, fontSize: 11, color: colors.muted, marginTop: spacing.sm },
+  postAuthor: { fontFamily: fonts.headingBold, fontSize: 13, color: colors.navy },
+  postMeta: { fontFamily: fonts.body, fontSize: 11.5, color: colors.muted },
+  postBody: { fontFamily: fonts.body, fontSize: 12.5, color: colors.navy, lineHeight: 18.5 },
+  postStats: { fontFamily: fonts.headingSemi, fontSize: 11.5, color: colors.muted, marginTop: spacing.sm },
 });

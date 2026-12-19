@@ -19,15 +19,15 @@ export const colors = {
     500: '#FB7C5C',
     600: '#F0603D',
   },
-  navy: '#1F1247',
+  navy: '#140A33',
   bg: '#F6F3FC',
   white: '#FFFFFF',
-  danger: '#FB6B6B',
-  muted: '#8A8A9E',
-  border: '#E8E5F0',
-  success: '#34D399',
-  warning: '#FBBF24',
-  info: '#38BDF8',
+  danger: '#F25C5C',
+  muted: '#4B4B63',
+  border: '#DCD6EC',
+  success: '#22C55E',
+  warning: '#F59E0B',
+  info: '#0EA5E9',
 } as const;
 
 export const subjectAccents = [

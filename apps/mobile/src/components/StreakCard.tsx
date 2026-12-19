@@ -7,9 +7,18 @@ import { colors, fonts, radius, spacing, shadow } from '../theme';
 export function StreakCard({ streak = 12, todayGoal = 15, todayDone = 8 }) {
   const pct = Math.min(100, Math.round((todayDone / todayGoal) * 100));
   const anim = useRef(new Animated.Value(0)).current;
+  const pulse = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     Animated.timing(anim, { toValue: 1, duration: 650, useNativeDriver: false }).start();
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1.08, duration: 900, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 1, duration: 900, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
   }, []);
 
   const widthInterp = anim.interpolate({ inputRange: [0, 1], outputRange: ['0%', `${pct}%`] });
@@ -36,9 +45,9 @@ export function StreakCard({ streak = 12, todayGoal = 15, todayDone = 8 }) {
               <Animated.View style={[styles.progressInner, { width: widthInterp }]} />
             </View>
           </View>
-          <View style={styles.trophyWrap}>
+          <Animated.View style={[styles.trophyWrap, { transform: [{ scale: pulse }] }]}>
             <Ionicons name="trophy" size={22} color={colors.white} />
-          </View>
+          </Animated.View>
         </View>
       </LinearGradient>
     </View>
@@ -59,14 +68,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   streakNum: { fontFamily: fonts.headingExtraBold, fontSize: 20, color: colors.white },
-  streakLabel: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.white, opacity: 0.95 },
-  todayText: { fontFamily: fonts.body, fontSize: 11, color: colors.white, opacity: 0.95, marginBottom: 6 },
-  progressOuter: {
-    height: 7,
-    borderRadius: radius.full,
-    backgroundColor: 'rgba(255,255,255,0.3)',
-    overflow: 'hidden',
-  },
+  streakLabel: { fontFamily: fonts.headingSemi, fontSize: 12, color: colors.white },
+  todayText: { fontFamily: fonts.body, fontSize: 11.5, color: colors.white, marginBottom: 6 },
+  progressOuter: { height: 7, borderRadius: radius.full, backgroundColor: 'rgba(255,255,255,0.3)', overflow: 'hidden' },
   progressInner: { height: '100%', backgroundColor: colors.white, borderRadius: radius.full },
   trophyWrap: {
     width: 46,
