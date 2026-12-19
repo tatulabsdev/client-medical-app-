@@ -5,6 +5,7 @@ import { AppHeader } from '../components/AppHeader';
 import { GlassButton } from '../components/GlassButton';
 import { plans } from '../data/mock';
 import { useTheme, fonts, radius, spacing } from '../theme';
+import { Container } from '../components/Container';
 import { playFeedback } from '../utils/feedback';
 
 type Props = { onBack: () => void; onProfile: () => void };
@@ -15,6 +16,7 @@ export function PlansScreen({ onBack, onProfile }: Props) {
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
       <AppHeader title="Plans & Offers" showBack onBack={onBack} onProfile={onProfile} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 50 }}>
+<Container maxWidth={1000}>
         <View style={styles.hero}>
           <Text style={[styles.heroTitle, { color: colors.navy }]}>Unlock every practical</Text>
           <Text style={[styles.heroSub, { color: colors.muted }]}>Client controls which questions are free. Paid questions unlock instantly.</Text>
@@ -54,6 +56,7 @@ export function PlansScreen({ onBack, onProfile }: Props) {
           </View>
         </View>
       </ScrollView>
+        </Container>
     </View>
   );
 }

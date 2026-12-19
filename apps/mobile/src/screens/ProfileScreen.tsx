@@ -6,6 +6,7 @@ import { AppHeader } from '../components/AppHeader';
 import { BottomNav } from '../components/BottomNav';
 import { userProfile } from '../data/mock';
 import { useTheme, fonts, radius, spacing } from '../theme';
+import { Container } from '../components/Container';
 import { playFeedback } from '../utils/feedback';
 
 type Props = { onGo: (screen: string) => void };
@@ -41,6 +42,7 @@ export function ProfileScreen({ onGo }: Props) {
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
       <AppHeader title="Profile & Account" onBuy={() => onGo('plans')} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 130 }}>
+<Container maxWidth={720}>
         <View style={[styles.profileCard, { backgroundColor: colors.card, borderColor: colors.border, shadowColor: colors.shadow }]}>
           <View style={[styles.avatarWrap, { borderColor: colors.card, shadowColor: colors.shadow }]}>
             <LinearGradient colors={['#A78BFA', '#7C3AED', '#5B21B6']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.avatarGrad}>
@@ -79,6 +81,7 @@ export function ProfileScreen({ onGo }: Props) {
           <Text style={[styles.logoutText, { color: colors.purple[700] }]}>Log out</Text>
         </TouchableOpacity>
       </ScrollView>
+        </Container>
 
       <BottomNav
         active="profile"

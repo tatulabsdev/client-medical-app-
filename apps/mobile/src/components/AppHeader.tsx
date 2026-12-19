@@ -5,6 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, fonts, radius, spacing } from '../theme';
 import { useShell } from '../context/ShellContext';
+import { useResponsive } from '../utils/useResponsive';
 import { playFeedback } from '../utils/feedback';
 import { userProfile } from '../data/mock';
 
@@ -20,6 +21,7 @@ export function AppHeader({ title = 'MBBS Study', showBack, onBack, onProfile, o
   const insets = useSafeAreaInsets();
   const { colors, isDark, toggle } = useTheme();
   const { toggleSidebar } = useShell();
+  const { isDesktop } = useResponsive();
 
   return (
     <View style={[styles.wrap, { paddingTop: insets.top + 10, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
@@ -33,7 +35,7 @@ export function AppHeader({ title = 'MBBS Study', showBack, onBack, onProfile, o
             >
               <Ionicons name="arrow-back" size={20} color={colors.navy} />
             </TouchableOpacity>
-          ) : (
+          ) : !isDesktop ? (
             <TouchableOpacity
               style={[styles.iconBtn, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}
               onPress={() => { playFeedback('tap'); toggleSidebar(); }}
@@ -41,6 +43,8 @@ export function AppHeader({ title = 'MBBS Study', showBack, onBack, onProfile, o
             >
               <Ionicons name="menu" size={21} color={colors.navy} />
             </TouchableOpacity>
+          ) : (
+            <View style={{ width: 34, height: 34 }} />
           )}
 
           <TouchableOpacity

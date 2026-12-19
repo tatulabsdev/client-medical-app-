@@ -5,6 +5,7 @@ import { AppHeader } from '../components/AppHeader';
 import { GlassButton } from '../components/GlassButton';
 import { remindersList } from '../data/mock';
 import { useTheme, fonts, radius, spacing } from '../theme';
+import { Container } from '../components/Container';
 import { playFeedback } from '../utils/feedback';
 
 type Props = { onBack: () => void; onProfile: () => void; onBuy: () => void };
@@ -22,6 +23,7 @@ export function RemindersScreen({ onBack, onProfile, onBuy }: Props) {
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
       <AppHeader title="Reminders & Breaks" showBack onBack={onBack} onProfile={onProfile} onBuy={onBuy} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 50 }}>
+<Container maxWidth={820}>
         <View style={styles.hero}>
           <Text style={[styles.title, { color: colors.navy }]}>Smart reminders & break alerts</Text>
           <Text style={[styles.sub, { color: colors.muted }]}>Keep your streak alive with timely nudges and Pomodoro breaks.</Text>
@@ -42,6 +44,7 @@ export function RemindersScreen({ onBack, onProfile, onBuy }: Props) {
           <GlassButton label="Add custom reminder" icon="add-circle-outline" variant="white" fullWidth onPress={() => {}} style={{ marginTop: spacing.sm }} />
         </View>
       </ScrollView>
+        </Container>
     </View>
   );
 }

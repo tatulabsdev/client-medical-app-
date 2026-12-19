@@ -1,10 +1,11 @@
-import React, { useRef } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
+import React from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme, fonts, radius, spacing } from '../theme';
+import { useTheme, fonts, radius } from '../theme';
 import { playFeedback } from '../utils/feedback';
+import { useResponsive } from '../utils/useResponsive';
 
 const TABS = [
   { key: 'home', label: 'Home', icon: 'home-outline' as const, activeIcon: 'home' as const },
@@ -17,67 +18,66 @@ const TABS = [
 export function BottomNav({ active, onChange }: { active: string; onChange: (key: string) => void }) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const { isDesktop } = useResponsive();
 
   return (
-    <View
-      style={[
-        styles.wrap,
-        {
-          bottom: Math.max(insets.bottom, 10),
-          backgroundColor: colors.tabBarBg,
-          borderColor: colors.glassBorder,
-          shadowColor: colors.shadow,
-        },
-      ]}
-    >
-      {TABS.map((tab) => {
-        const isActive = tab.key === active;
-        return (
-          <TouchableOpacity
-            key={tab.key}
-            style={styles.tab}
-            activeOpacity={0.82}
-            onPress={() => {
-              playFeedback('tap');
-              onChange(tab.key);
-            }}
-          >
-            {isActive ? (
-              <LinearGradient
-                colors={['#B39DFF', '#7C3AED', '#5B21B6']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={[styles.activePill, { shadowColor: colors.shadow }]}
-              >
-                <View style={styles.pillShine} />
-                <View style={styles.pillBorder} />
-                <Ionicons name={tab.activeIcon} size={18} color="#FFFFFF" />
-              </LinearGradient>
-            ) : (
-              <View style={styles.inactivePill}>
-                <Ionicons name={tab.icon} size={18} color={colors.muted} />
-              </View>
-            )}
-            <Text style={[styles.label, { color: isActive ? colors.purple[700] : colors.muted }, isActive && styles.labelActive]}>
-              {tab.label}
-            </Text>
-          </TouchableOpacity>
-        );
-      })}
+    <View pointerEvents="box-none" style={[styles.outer, { bottom: Math.max(insets.bottom, 12) }]}>
+      <View
+        style={[
+          styles.bar,
+          {
+            backgroundColor: colors.tabBarBg,
+            borderColor: colors.glassBorder,
+            shadowColor: colors.shadow,
+            maxWidth: isDesktop ? 560 : 9999,
+          },
+        ]}
+      >
+        {TABS.map((tab) => {
+          const isActive = tab.key === active;
+          return (
+            <TouchableOpacity
+              key={tab.key}
+              style={styles.tab}
+              activeOpacity={0.82}
+              onPress={() => { playFeedback('tap'); onChange(tab.key); }}
+            >
+              {isActive ? (
+                <LinearGradient
+                  colors={['#B39DFF', '#7C3AED', '#5B21B6']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={[styles.activePill, { shadowColor: colors.shadow }]}
+                >
+                  <View style={styles.pillShine} />
+                  <View style={styles.pillBorder} />
+                  <Ionicons name={tab.activeIcon} size={18} color="#FFFFFF" />
+                </LinearGradient>
+              ) : (
+                <View style={styles.inactivePill}>
+                  <Ionicons name={tab.icon} size={18} color={colors.muted} />
+                </View>
+              )}
+              <Text style={[styles.label, { color: isActive ? colors.purple[700] : colors.muted }, isActive && styles.labelActive]}>
+                {tab.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: {
-    position: 'absolute',
-    left: 12,
-    right: 12,
+  outer: { position: 'absolute', left: 0, right: 0, paddingHorizontal: 12, alignItems: 'center' },
+  bar: {
     flexDirection: 'row',
     borderRadius: 24,
     paddingVertical: 7,
     paddingHorizontal: 6,
     borderWidth: 1,
+    width: '100%',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.22,
     shadowRadius: 24,

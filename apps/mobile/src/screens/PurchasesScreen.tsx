@@ -5,6 +5,7 @@ import { AppHeader } from '../components/AppHeader';
 import { GlassButton } from '../components/GlassButton';
 import { purchasesList, userProfile } from '../data/mock';
 import { useTheme, fonts, radius, spacing } from '../theme';
+import { Container } from '../components/Container';
 
 type Props = { onBack: () => void; onGoPlans: () => void; onProfile: () => void };
 
@@ -14,6 +15,7 @@ export function PurchasesScreen({ onBack, onGoPlans, onProfile }: Props) {
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
       <AppHeader title="My Purchases & Offers" showBack onBack={onBack} onProfile={onProfile} onBuy={onGoPlans} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 50 }}>
+<Container maxWidth={820}>
         <View style={styles.hero}>
           <Text style={[styles.title, { color: colors.navy }]}>Purchases, plans & coupons</Text>
           <Text style={[styles.sub, { color: colors.muted }]}>Manage membership validity, offers and referral coupons.</Text>
@@ -45,6 +47,7 @@ export function PurchasesScreen({ onBack, onGoPlans, onProfile }: Props) {
           ))}
         </View>
       </ScrollView>
+        </Container>
     </View>
   );
 }

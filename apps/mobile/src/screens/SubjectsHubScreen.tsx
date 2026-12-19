@@ -6,6 +6,8 @@ import { SubjectCard } from '../components/SubjectCard';
 import { BottomNav } from '../components/BottomNav';
 import { subjectsByYear, years, userProfile, Subject } from '../data/mock';
 import { useTheme, fonts, spacing } from '../theme';
+import { useResponsive } from '../utils/useResponsive';
+import { Grid } from '../components/Grid';
 
 type Props = {
   onBack: () => void;
@@ -17,6 +19,7 @@ type Props = {
 
 export function SubjectsHubScreen({ onBack, onOpenSubject, onGo, onProfile, onBuy }: Props) {
   const { colors } = useTheme();
+  const { subjectCols } = useResponsive();
   const [yearId, setYearId] = useState(userProfile.registeredYearId);
   const subjects = subjectsByYear[yearId] ?? [];
   const currentYear = years.find((y) => y.id === yearId);
@@ -38,9 +41,11 @@ export function SubjectsHubScreen({ onBack, onOpenSubject, onGo, onProfile, onBu
         </View>
 
         <View style={styles.list}>
-          {subjects.map((s, i) => (
-            <SubjectCard key={s.id} name={s.name} topics={s.topics} completed={s.completed} accent={s.accent} index={i} onPress={() => onOpenSubject(s)} />
-          ))}
+          <Grid cols={subjectCols} gap={spacing.md}>
+            {subjects.map((s, i) => (
+              <SubjectCard key={s.id} name={s.name} topics={s.topics} completed={s.completed} accent={s.accent} index={i} onPress={() => onOpenSubject(s)} />
+            ))}
+          </Grid>
         </View>
       </ScrollView>
 

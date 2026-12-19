@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppHeader } from '../components/AppHeader';
 import { GlassButton } from '../components/GlassButton';
 import { useTheme, fonts, radius, spacing } from '../theme';
+import { Container } from '../components/Container';
 import { playFeedback } from '../utils/feedback';
 
 type Props = { onBack: () => void; onProfile: () => void; onBuy: () => void };
@@ -18,6 +19,7 @@ export function SettingsScreen({ onBack, onProfile, onBuy }: Props) {
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
       <AppHeader title="Settings" showBack onBack={onBack} onProfile={onProfile} onBuy={onBuy} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 70 }}>
+<Container maxWidth={820}>
         <View style={styles.hero}>
           <Text style={[styles.title, { color: colors.navy }]}>App preferences</Text>
           <Text style={[styles.sub, { color: colors.muted }]}>Sound effects, motion, theme, privacy and study preferences.</Text>
@@ -49,6 +51,7 @@ export function SettingsScreen({ onBack, onProfile, onBuy }: Props) {
           <GlassButton label="Delete Account" icon="trash-outline" variant="danger" fullWidth onPress={() => playFeedback('error')} style={{ marginTop: spacing.md }} />
         </View>
       </ScrollView>
+        </Container>
     </View>
   );
 }

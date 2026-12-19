@@ -4,6 +4,7 @@ import { AppHeader } from '../components/AppHeader';
 import { QuestionCard } from '../components/QuestionCard';
 import { bookmarkedQuestions, Question } from '../data/mock';
 import { useTheme, fonts, radius, spacing } from '../theme';
+import { Container } from '../components/Container';
 import { playFeedback } from '../utils/feedback';
 
 type Props = { onBack: () => void; onOpenQuestion: (q: Question) => void; onProfile: () => void; onBuy: () => void };
@@ -14,6 +15,7 @@ export function BookmarksScreen({ onBack, onOpenQuestion, onProfile, onBuy }: Pr
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
       <AppHeader title="Bookmarks" showBack onBack={onBack} onProfile={onProfile} onBuy={onBuy} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 50 }}>
+<Container maxWidth={820}>
         <View style={styles.hero}>
           <Text style={[styles.title, { color: colors.navy }]}>Saved practical questions</Text>
           <Text style={[styles.sub, { color: colors.muted }]}>Your bookmarked spotters, OSCE stations and diagrams.</Text>
@@ -30,6 +32,7 @@ export function BookmarksScreen({ onBack, onOpenQuestion, onProfile, onBuy }: Pr
           ))}
         </View>
       </ScrollView>
+        </Container>
     </View>
   );
 }

@@ -5,6 +5,7 @@ import { AppHeader } from '../components/AppHeader';
 import { GlassButton } from '../components/GlassButton';
 import { weakTopics } from '../data/mock';
 import { useTheme, fonts, radius, spacing } from '../theme';
+import { Container } from '../components/Container';
 
 type Props = { onBack: () => void; onProfile: () => void; onBuy: () => void };
 
@@ -14,6 +15,7 @@ export function WeakTopicsScreen({ onBack, onProfile, onBuy }: Props) {
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
       <AppHeader title="Weak Topics" showBack onBack={onBack} onProfile={onProfile} onBuy={onBuy} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 50 }}>
+<Container maxWidth={820}>
         <View style={styles.hero}>
           <Text style={[styles.title, { color: colors.navy }]}>Auto-detected weak topics</Text>
           <Text style={[styles.sub, { color: colors.muted }]}>Ranked by dislikes, reports, reveals and revisit count.</Text>
@@ -37,6 +39,7 @@ export function WeakTopicsScreen({ onBack, onProfile, onBuy }: Props) {
           ))}
         </View>
       </ScrollView>
+        </Container>
     </View>
   );
 }

@@ -14,6 +14,8 @@ import {
 } from '../data/mock';
 import { useTheme, fonts, radius, spacing } from '../theme';
 import { playFeedback } from '../utils/feedback';
+import { useResponsive } from '../utils/useResponsive';
+import { Grid } from '../components/Grid';
 
 type Props = {
   onOpenSubject: (subject: Subject) => void;
@@ -31,6 +33,7 @@ const QUICK_TILES = [
 
 export function HomeScreen({ onOpenSubject, onGo }: Props) {
   const { colors, isDark } = useTheme();
+  const { quickCols, subjectCols, postCols } = useResponsive();
   const [yearId, setYearId] = useState(userProfile.registeredYearId);
   const subjects = subjectsByYear[yearId];
   const currentYear = years.find((y) => y.id === yearId);
@@ -61,18 +64,20 @@ export function HomeScreen({ onOpenSubject, onGo }: Props) {
           <Text style={[styles.sectionTitle, { color: colors.navy }]}>Quick access</Text>
           <Text style={[styles.sectionLink, { color: colors.purple[600] }]}>Tap any feature</Text>
         </View>
-        <View style={styles.quickGrid}>
-          {QUICK_TILES.map((t) => (
-            <PressableScale key={t.key} style={styles.quickTileWrap} onPress={() => onGo(t.key)}>
-              <View style={[styles.quickTile, { backgroundColor: colors.card, borderColor: colors.border, shadowColor: colors.shadow }]}>
-                <View style={[styles.quickIcon, { backgroundColor: isDark ? colors.cardAlt : t.bg }]}>
-                  <Ionicons name={t.icon as any} size={20} color={t.color} />
+        <View style={{ paddingHorizontal: spacing.lg }}>
+          <Grid cols={quickCols} gap={spacing.sm}>
+            {QUICK_TILES.map((t) => (
+              <PressableScale key={t.key} onPress={() => onGo(t.key)}>
+                <View style={[styles.quickTile, { backgroundColor: colors.card, borderColor: colors.border, shadowColor: colors.shadow }]}>
+                  <View style={[styles.quickIcon, { backgroundColor: isDark ? colors.cardAlt : t.bg }]}>
+                    <Ionicons name={t.icon as any} size={20} color={t.color} />
+                  </View>
+                  <Text style={[styles.quickLabel, { color: colors.navy }]}>{t.label}</Text>
+                  <Text style={[styles.quickSub, { color: colors.muted }]}>{t.sub}</Text>
                 </View>
-                <Text style={[styles.quickLabel, { color: colors.navy }]}>{t.label}</Text>
-                <Text style={[styles.quickSub, { color: colors.muted }]}>{t.sub}</Text>
-              </View>
-            </PressableScale>
-          ))}
+              </PressableScale>
+            ))}
+          </Grid>
         </View>
 
         <View style={styles.sectionHeader}>
@@ -83,9 +88,11 @@ export function HomeScreen({ onOpenSubject, onGo }: Props) {
         </View>
 
         <View style={styles.subjectList}>
-          {subjects.map((s, i) => (
-            <SubjectCard key={s.id} name={s.name} topics={s.topics} completed={s.completed} accent={s.accent} index={i} onPress={() => onOpenSubject(s)} />
-          ))}
+          <Grid cols={subjectCols} gap={spacing.md}>
+            {subjects.map((s, i) => (
+              <SubjectCard key={s.id} name={s.name} topics={s.topics} completed={s.completed} accent={s.accent} index={i} onPress={() => onOpenSubject(s)} />
+            ))}
+          </Grid>
         </View>
 
         <View style={styles.sectionHeader}>
@@ -162,26 +169,28 @@ export function HomeScreen({ onOpenSubject, onGo }: Props) {
           </TouchableOpacity>
         </View>
         <View style={styles.pad}>
-          {communityPosts.slice(0, 2).map((p) => (
-            <TouchableOpacity
-              key={p.id}
-              style={[styles.postCard, { backgroundColor: colors.card, borderColor: colors.border, shadowColor: colors.shadow }]}
-              activeOpacity={0.9}
-              onPress={() => { playFeedback('tap'); onGo('community'); }}
-            >
-              <View style={styles.postTop}>
-                <View style={[styles.postAvatar, { backgroundColor: colors.purple[100] }]}>
-                  <Text style={[styles.postAvatarText, { color: colors.purple[700] }]}>{p.author.charAt(0)}</Text>
+          <Grid cols={postCols} gap={spacing.md}>
+            {communityPosts.slice(0, 2).map((p) => (
+              <TouchableOpacity
+                key={p.id}
+                style={[styles.postCard, { backgroundColor: colors.card, borderColor: colors.border, shadowColor: colors.shadow }]}
+                activeOpacity={0.9}
+                onPress={() => { playFeedback('tap'); onGo('community'); }}
+              >
+                <View style={styles.postTop}>
+                  <View style={[styles.postAvatar, { backgroundColor: colors.purple[100] }]}>
+                    <Text style={[styles.postAvatarText, { color: colors.purple[700] }]}>{p.author.charAt(0)}</Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.postAuthor, { color: colors.navy }]}>{p.author}</Text>
+                    <Text style={[styles.postMeta, { color: colors.muted }]}>{p.hall} · {p.time}</Text>
+                  </View>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.postAuthor, { color: colors.navy }]}>{p.author}</Text>
-                  <Text style={[styles.postMeta, { color: colors.muted }]}>{p.hall} · {p.time}</Text>
-                </View>
-              </View>
-              <Text style={[styles.postBody, { color: colors.navy }]} numberOfLines={2}>{p.body}</Text>
-              <Text style={[styles.postStats, { color: colors.muted }]}>❤ {p.likes}   💬 {p.comments}</Text>
-            </TouchableOpacity>
-          ))}
+                <Text style={[styles.postBody, { color: colors.navy }]} numberOfLines={2}>{p.body}</Text>
+                <Text style={[styles.postStats, { color: colors.muted }]}>❤ {p.likes}   💬 {p.comments}</Text>
+              </TouchableOpacity>
+            ))}
+          </Grid>
         </View>
       </ScrollView>
 
@@ -210,8 +219,6 @@ const styles = StyleSheet.create({
   sectionLink: { fontFamily: fonts.headingBold, fontSize: 12 },
   countPill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.full },
   countPillText: { fontFamily: fonts.headingBold, fontSize: 10 },
-  quickGrid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: spacing.lg, gap: spacing.sm },
-  quickTileWrap: { width: '31.5%' },
   quickTile: { borderRadius: radius.lg, padding: spacing.sm, alignItems: 'center', borderWidth: 1, shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.1, shadowRadius: 10, elevation: 3 },
   quickIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   quickLabel: { fontFamily: fonts.headingBold, fontSize: 11, textAlign: 'center' },

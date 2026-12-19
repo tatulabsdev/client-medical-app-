@@ -8,6 +8,8 @@ import { BottomNav } from '../components/BottomNav';
 import { weakTopics, weeklyStudyData, subjectsByYear } from '../data/mock';
 import { useTheme, fonts, radius, spacing } from '../theme';
 import { playFeedback } from '../utils/feedback';
+import { useResponsive } from '../utils/useResponsive';
+import { Grid } from '../components/Grid';
 
 type Props = { onGo: (screen: string) => void };
 const heat = [1, 2, 0, 3, 1, 0, 2, 3, 3, 1, 0, 2, 1, 3, 0, 0, 2, 1, 3, 2, 0, 1, 3, 1, 2, 0, 0, 3];
@@ -29,6 +31,7 @@ function Ring({ pct, size = 64, stroke = 7, color, track }: { pct: number; size?
 
 export function AnalyticsScreen({ onGo }: Props) {
   const { colors } = useTheme();
+  const { postCols } = useResponsive();
   const [timerRunning, setTimerRunning] = useState(false);
   const pulse = useRef(new Animated.Value(1)).current;
   const maxMin = Math.max(...weeklyStudyData.map((d) => d.mins), 1);
@@ -136,23 +139,25 @@ export function AnalyticsScreen({ onGo }: Props) {
           <Text style={[styles.sectionLink, { color: colors.purple[600] }]}>Auto-ranked</Text>
         </View>
         <View style={styles.pad}>
-          {weakTopics.map((w, idx) => (
-            <View key={w.id} style={[styles.weakCard, { backgroundColor: colors.card, borderColor: colors.border, shadowColor: colors.shadow }]}>
-              <View style={[styles.weakBadge, { backgroundColor: colors.coral[100] }]}>
-                <Text style={[styles.weakBadgeText, { color: colors.coral[600] }]}>#{idx + 1}</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <View style={styles.weakTop}>
-                  <Text style={[styles.weakName, { color: colors.navy }]}>{w.topic}</Text>
-                  <Text style={[styles.weakPct, { color: colors.coral[500] }]}>{w.accuracy}%</Text>
+          <Grid cols={postCols} gap={spacing.sm}>
+            {weakTopics.map((w, idx) => (
+              <View key={w.id} style={[styles.weakCard, { backgroundColor: colors.card, borderColor: colors.border, shadowColor: colors.shadow }]}>
+                <View style={[styles.weakBadge, { backgroundColor: colors.coral[100] }]}>
+                  <Text style={[styles.weakBadgeText, { color: colors.coral[600] }]}>#{idx + 1}</Text>
                 </View>
-                <Text style={[styles.weakSub, { color: colors.muted }]}>{w.subject} · {w.questions} attempted</Text>
-                <View style={[styles.weakBarOuter, { backgroundColor: colors.cardAlt }]}>
-                  <View style={[styles.weakBarInner, { width: `${w.accuracy}%`, backgroundColor: colors.coral[500] }]} />
+                <View style={{ flex: 1 }}>
+                  <View style={styles.weakTop}>
+                    <Text style={[styles.weakName, { color: colors.navy }]}>{w.topic}</Text>
+                    <Text style={[styles.weakPct, { color: colors.coral[500] }]}>{w.accuracy}%</Text>
+                  </View>
+                  <Text style={[styles.weakSub, { color: colors.muted }]}>{w.subject} · {w.questions} attempted</Text>
+                  <View style={[styles.weakBarOuter, { backgroundColor: colors.cardAlt }]}>
+                    <View style={[styles.weakBarInner, { width: `${w.accuracy}%`, backgroundColor: colors.coral[500] }]} />
+                  </View>
                 </View>
               </View>
-            </View>
-          ))}
+            ))}
+          </Grid>
         </View>
 
         <View style={styles.sectionHeader}>

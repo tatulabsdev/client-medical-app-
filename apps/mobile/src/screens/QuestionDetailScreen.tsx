@@ -7,6 +7,7 @@ import { GlassButton } from '../components/GlassButton';
 import { PressableScale } from '../components/PressableScale';
 import { Question } from '../data/mock';
 import { useTheme, fonts, radius, spacing } from '../theme';
+import { Container } from '../components/Container';
 import { playFeedback } from '../utils/feedback';
 
 type Props = {
@@ -30,6 +31,7 @@ export function QuestionDetailScreen({ question, onBack, onProfile, onBuy }: Pro
       <AppHeader title="Question Detail" showBack onBack={onBack} onProfile={onProfile} onBuy={onBuy} />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 110 }}>
+<Container maxWidth={760}>
         <View style={styles.badgeRow}>
           <View style={[styles.codeBadge, { backgroundColor: colors.coral[200] }]}>
             <Text style={[styles.codeText, { color: colors.coral[600] }]}>ID: {question.code}</Text>
@@ -112,6 +114,7 @@ export function QuestionDetailScreen({ question, onBack, onProfile, onBuy }: Pro
           />
         </View>
       </ScrollView>
+        </Container>
     </View>
   );
 }

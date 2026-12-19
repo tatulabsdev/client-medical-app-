@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
@@ -11,6 +11,8 @@ import { ShellProvider } from './src/context/ShellContext';
 import { MobileFrame } from './src/components/MobileFrame';
 import { ScreenFade } from './src/components/ScreenFade';
 import { SidebarDrawer } from './src/components/SidebarDrawer';
+import { DesktopSidebar } from './src/components/DesktopSidebar';
+import { useResponsive } from './src/utils/useResponsive';
 
 import { HomeScreen } from './src/screens/HomeScreen';
 import { SubjectsHubScreen } from './src/screens/SubjectsHubScreen';
@@ -44,6 +46,7 @@ type Screen =
 
 function AppInner() {
   const { isDark } = useTheme();
+  const { isDesktop } = useResponsive();
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
 
   const go = (name: any) => setScreen({ name });
@@ -69,67 +72,74 @@ function AppInner() {
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <MobileFrame>
-        <ScreenFade screenKey={screen.name}>
-          {screen.name === 'home' && (
-            <HomeScreen
-              onOpenSubject={(subject) => setScreen({ name: 'subject', subject })}
-              onGo={(name) => go(name)}
-            />
+        <View style={{ flex: 1, flexDirection: isDesktop ? 'row' : 'column' }}>
+          {isDesktop && (
+            <DesktopSidebar onNavigate={handleSidebarNavigate} activeKey={screen.name} />
           )}
-          {screen.name === 'subjects' && (
-            <SubjectsHubScreen
-              onBack={() => setScreen({ name: 'home' })}
-              onOpenSubject={(subject) => setScreen({ name: 'subject', subject })}
-              onGo={(name) => go(name)}
-              onProfile={() => go('profile')}
-              onBuy={() => go('plans')}
-            />
-          )}
-          {screen.name === 'subject' && (
-            <SubjectScreen
-              subject={screen.subject}
-              onBack={() => setScreen({ name: 'home' })}
-              onOpenQuestion={(question) => setScreen({ name: 'question', question, backTo: 'subject', backSubject: screen.subject })}
-              onProfile={() => go('profile')}
-              onBuy={() => go('plans')}
-            />
-          )}
-          {screen.name === 'question' && (
-            <QuestionDetailScreen
-              question={screen.question}
-              onBack={handleBackFromQuestion}
-              onProfile={() => go('profile')}
-              onBuy={() => go('plans')}
-            />
-          )}
-          {screen.name === 'community' && <CommunityScreen onGo={go} />}
-          {screen.name === 'analytics' && <AnalyticsScreen onGo={go} />}
-          {screen.name === 'profile' && <ProfileScreen onGo={go} />}
-          {screen.name === 'plans' && <PlansScreen onBack={() => setScreen({ name: 'profile' })} onProfile={() => go('profile')} />}
-          {screen.name === 'bookmarks' && (
-            <BookmarksScreen
-              onBack={() => setScreen({ name: 'profile' })}
-              onOpenQuestion={(question) => setScreen({ name: 'question', question, backTo: 'bookmarks' })}
-              onProfile={() => go('profile')}
-              onBuy={() => go('plans')}
-            />
-          )}
-          {screen.name === 'weakTopics' && <WeakTopicsScreen onBack={() => setScreen({ name: 'profile' })} onProfile={() => go('profile')} onBuy={() => go('plans')} />}
-          {screen.name === 'reminders' && <RemindersScreen onBack={() => setScreen({ name: 'profile' })} onProfile={() => go('profile')} onBuy={() => go('plans')} />}
-          {screen.name === 'purchases' && <PurchasesScreen onBack={() => setScreen({ name: 'profile' })} onGoPlans={() => go('plans')} onProfile={() => go('profile')} />}
-          {screen.name === 'settings' && <SettingsScreen onBack={() => setScreen({ name: 'profile' })} onProfile={() => go('profile')} onBuy={() => go('plans')} />}
-        </ScreenFade>
 
-        <SidebarDrawer onNavigate={handleSidebarNavigate} />
+          <View style={{ flex: 1, alignItems: 'center' }}>
+            <View style={{ flex: 1, width: '100%', maxWidth: 1200 }}>
+              <ScreenFade screenKey={screen.name}>
+                {screen.name === 'home' && (
+                  <HomeScreen
+                    onOpenSubject={(subject) => setScreen({ name: 'subject', subject })}
+                    onGo={(name) => go(name)}
+                  />
+                )}
+                {screen.name === 'subjects' && (
+                  <SubjectsHubScreen
+                    onBack={() => setScreen({ name: 'home' })}
+                    onOpenSubject={(subject) => setScreen({ name: 'subject', subject })}
+                    onGo={(name) => go(name)}
+                    onProfile={() => go('profile')}
+                    onBuy={() => go('plans')}
+                  />
+                )}
+                {screen.name === 'subject' && (
+                  <SubjectScreen
+                    subject={screen.subject}
+                    onBack={() => setScreen({ name: 'home' })}
+                    onOpenQuestion={(question) => setScreen({ name: 'question', question, backTo: 'subject', backSubject: screen.subject })}
+                    onProfile={() => go('profile')}
+                    onBuy={() => go('plans')}
+                  />
+                )}
+                {screen.name === 'question' && (
+                  <QuestionDetailScreen
+                    question={screen.question}
+                    onBack={handleBackFromQuestion}
+                    onProfile={() => go('profile')}
+                    onBuy={() => go('plans')}
+                  />
+                )}
+                {screen.name === 'community' && <CommunityScreen onGo={go} />}
+                {screen.name === 'analytics' && <AnalyticsScreen onGo={go} />}
+                {screen.name === 'profile' && <ProfileScreen onGo={go} />}
+                {screen.name === 'plans' && <PlansScreen onBack={() => setScreen({ name: 'profile' })} onProfile={() => go('profile')} />}
+                {screen.name === 'bookmarks' && (
+                  <BookmarksScreen
+                    onBack={() => setScreen({ name: 'profile' })}
+                    onOpenQuestion={(question) => setScreen({ name: 'question', question, backTo: 'bookmarks' })}
+                    onProfile={() => go('profile')}
+                    onBuy={() => go('plans')}
+                  />
+                )}
+                {screen.name === 'weakTopics' && <WeakTopicsScreen onBack={() => setScreen({ name: 'profile' })} onProfile={() => go('profile')} onBuy={() => go('plans')} />}
+                {screen.name === 'reminders' && <RemindersScreen onBack={() => setScreen({ name: 'profile' })} onProfile={() => go('profile')} onBuy={() => go('plans')} />}
+                {screen.name === 'purchases' && <PurchasesScreen onBack={() => setScreen({ name: 'profile' })} onGoPlans={() => go('plans')} onProfile={() => go('profile')} />}
+                {screen.name === 'settings' && <SettingsScreen onBack={() => setScreen({ name: 'profile' })} onProfile={() => go('profile')} onBuy={() => go('plans')} />}
+              </ScreenFade>
+
+              {!isDesktop && <SidebarDrawer onNavigate={handleSidebarNavigate} />}
+            </View>
+          </View>
+        </View>
       </MobileFrame>
     </>
   );
 }
 
 export default function App() {
-  // Fire-and-forget font registration:
-  // - Web: fonts are self-hosted via CSS @font-face injected into dist/index.html (0 network blocking)
-  // - Native: fonts are bundled locally by Expo (loads fast, non-blocking)
   useFonts(
     Platform.OS === 'web'
       ? {}

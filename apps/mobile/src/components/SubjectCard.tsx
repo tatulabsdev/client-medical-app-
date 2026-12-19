@@ -61,7 +61,7 @@ export function SubjectCard({ name, topics, completed, accent, index, onPress }:
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.xl, marginBottom: spacing.md, overflow: 'hidden', borderWidth: 1, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.12, shadowRadius: 14, elevation: 5 },
+  card: { borderRadius: radius.xl, overflow: 'hidden', borderWidth: 1, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.12, shadowRadius: 14, elevation: 5 },
   press: { flexDirection: 'row' },
   accentBar: { width: 5 },
   content: { flex: 1, padding: spacing.lg },

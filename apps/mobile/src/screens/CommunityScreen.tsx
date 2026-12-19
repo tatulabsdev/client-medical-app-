@@ -6,6 +6,9 @@ import { BottomNav } from '../components/BottomNav';
 import { communityPosts, communityHalls } from '../data/mock';
 import { useTheme, fonts, radius, spacing } from '../theme';
 import { playFeedback } from '../utils/feedback';
+import { useResponsive } from '../utils/useResponsive';
+import { Grid } from '../components/Grid';
+import { Container } from '../components/Container';
 
 type Props = {
   onGo: (screen: string) => void;
@@ -13,6 +16,7 @@ type Props = {
 
 export function CommunityScreen({ onGo }: Props) {
   const { colors } = useTheme();
+  const { hallCols } = useResponsive();
   const [activeHall, setActiveHall] = useState('Doubts Hall');
 
   return (
@@ -24,26 +28,29 @@ export function CommunityScreen({ onGo }: Props) {
           <Text style={[styles.heroSub, { color: colors.muted }]}>Join halls, ask doubts, share viva tips & prep with your batch.</Text>
         </View>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hallRow}>
-          {communityHalls.map((h) => {
-            const active = h.name === activeHall;
-            return (
-              <TouchableOpacity
-                key={h.id}
-                style={[styles.hallCard, { backgroundColor: colors.card, borderColor: active ? h.accent : colors.border, shadowColor: colors.shadow }]}
-                activeOpacity={0.88}
-                onPress={() => { playFeedback('tap'); setActiveHall(h.name); }}
-              >
-                <View style={[styles.hallIcon, { backgroundColor: h.accent + '22' }]}>
-                  <Ionicons name={h.icon as any} size={18} color={h.accent} />
-                </View>
-                <Text style={[styles.hallName, { color: colors.navy }]}>{h.name}</Text>
-                <Text style={[styles.hallMembers, { color: colors.muted }]}>{h.members} members</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
+        <View style={{ paddingHorizontal: spacing.lg, paddingVertical: spacing.md }}>
+          <Grid cols={hallCols} gap={spacing.sm}>
+            {communityHalls.map((h) => {
+              const active = h.name === activeHall;
+              return (
+                <TouchableOpacity
+                  key={h.id}
+                  style={[styles.hallCard, { backgroundColor: colors.card, borderColor: active ? h.accent : colors.border, shadowColor: colors.shadow }]}
+                  activeOpacity={0.88}
+                  onPress={() => { playFeedback('tap'); setActiveHall(h.name); }}
+                >
+                  <View style={[styles.hallIcon, { backgroundColor: h.accent + '22' }]}>
+                    <Ionicons name={h.icon as any} size={18} color={h.accent} />
+                  </View>
+                  <Text style={[styles.hallName, { color: colors.navy }]}>{h.name}</Text>
+                  <Text style={[styles.hallMembers, { color: colors.muted }]}>{h.members} members</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </Grid>
+        </View>
 
+        <Container maxWidth={760}>
         <View style={[styles.composeRow, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={[styles.composeAvatar, { backgroundColor: colors.purple[100] }]}>
             <Ionicons name="person" size={15} color={colors.purple[700]} />
@@ -82,6 +89,7 @@ export function CommunityScreen({ onGo }: Props) {
             </View>
           </View>
         ))}
+        </Container>
       </ScrollView>
 
       <BottomNav
@@ -103,7 +111,7 @@ const styles = StyleSheet.create({
   heroTitle: { fontFamily: fonts.headingExtraBold, fontSize: 21 },
   heroSub: { fontFamily: fonts.body, fontSize: 12, marginTop: 3, lineHeight: 17 },
   hallRow: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.sm },
-  hallCard: { width: 122, borderRadius: radius.xl, padding: spacing.md, borderWidth: 1.5, shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.1, shadowRadius: 10, elevation: 4 },
+  hallCard: { borderRadius: radius.xl, padding: spacing.md, borderWidth: 1.5, shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.1, shadowRadius: 10, elevation: 4 },
   hallIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   hallName: { fontFamily: fonts.headingBold, fontSize: 12 },
   hallMembers: { fontFamily: fonts.body, fontSize: 10, marginTop: 2 },

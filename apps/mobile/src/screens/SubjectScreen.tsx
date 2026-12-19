@@ -5,6 +5,7 @@ import { AppHeader } from '../components/AppHeader';
 import { QuestionCard } from '../components/QuestionCard';
 import { sampleQuestions, Subject, Question } from '../data/mock';
 import { useTheme, fonts, radius, spacing } from '../theme';
+import { Container } from '../components/Container';
 import { playFeedback } from '../utils/feedback';
 
 type Props = {
@@ -34,6 +35,7 @@ export function SubjectScreen({ subject, onBack, onOpenQuestion, onProfile, onBu
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
       <AppHeader title={subject.name} showBack onBack={onBack} onProfile={onProfile} onBuy={onBuy} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 110 }}>
+<Container maxWidth={1000}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catRow}>
           {subject.categories.map((c) => {
             const active = c.name === activeCategory;
@@ -49,6 +51,7 @@ export function SubjectScreen({ subject, onBack, onOpenQuestion, onProfile, onBu
             );
           })}
         </ScrollView>
+        </Container>
 
         <View style={[styles.progressWrap, { backgroundColor: colors.card, borderColor: colors.border, shadowColor: colors.shadow }]}>
           <View style={styles.progressHeader}>
