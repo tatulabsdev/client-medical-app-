@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   },
   gradSmall: { paddingVertical: 9, paddingHorizontal: 14, borderRadius: radius.md },
   shine: { position: 'absolute', top: 0, left: 0, right: 0, height: '45%' },
-  innerBorder: { ...StyleSheet.absoluteFillObject, borderRadius: radius.lg, borderWidth: 1.2 },
+  innerBorder: { ...StyleSheet.absoluteFill, borderRadius: radius.lg, borderWidth: 1.2 },
   label: { fontFamily: fonts.headingBold, fontSize: 14, letterSpacing: 0.2 },
   labelSmall: { fontSize: 11.5 },
 });

@@ -43,8 +43,8 @@ export function RemindersScreen({ onBack, onProfile, onBuy }: Props) {
           ))}
           <GlassButton label="Add custom reminder" icon="add-circle-outline" variant="white" fullWidth onPress={() => {}} style={{ marginTop: spacing.sm }} />
         </View>
-      </ScrollView>
         </Container>
+      </ScrollView>
     </View>
   );
 }

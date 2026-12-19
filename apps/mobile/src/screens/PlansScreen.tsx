@@ -55,8 +55,8 @@ export function PlansScreen({ onBack, onProfile }: Props) {
             <GlassButton label="Apply" variant="coral" small onPress={() => playFeedback('tap')} />
           </View>
         </View>
-      </ScrollView>
         </Container>
+      </ScrollView>
     </View>
   );
 }

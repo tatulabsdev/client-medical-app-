@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   pillShine: { position: 'absolute', top: 0, left: 0, right: 0, height: '48%', backgroundColor: 'rgba(255,255,255,0.28)' },
-  pillBorder: { ...StyleSheet.absoluteFillObject, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' },
+  pillBorder: { ...StyleSheet.absoluteFill, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' },
   inactivePill: { width: 46, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   label: { fontFamily: fonts.headingSemi, fontSize: 10.5 },
   labelActive: { fontFamily: fonts.headingExtraBold },

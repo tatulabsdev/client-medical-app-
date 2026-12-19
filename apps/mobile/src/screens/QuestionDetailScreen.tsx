@@ -113,8 +113,8 @@ export function QuestionDetailScreen({ question, onBack, onProfile, onBuy }: Pro
             style={{ marginTop: spacing.lg }}
           />
         </View>
-      </ScrollView>
         </Container>
+      </ScrollView>
     </View>
   );
 }

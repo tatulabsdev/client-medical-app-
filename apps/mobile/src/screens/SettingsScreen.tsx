@@ -50,8 +50,8 @@ export function SettingsScreen({ onBack, onProfile, onBuy }: Props) {
           <Text style={[styles.dangerSub, { color: isDark ? '#FECACA' : '#7F1D1D' }]}>This permanently removes your account, bookmarks, notes and progress. It cannot be undone.</Text>
           <GlassButton label="Delete Account" icon="trash-outline" variant="danger" fullWidth onPress={() => playFeedback('error')} style={{ marginTop: spacing.md }} />
         </View>
-      </ScrollView>
         </Container>
+      </ScrollView>
     </View>
   );
 }

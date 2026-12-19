@@ -51,7 +51,6 @@ export function SubjectScreen({ subject, onBack, onOpenQuestion, onProfile, onBu
             );
           })}
         </ScrollView>
-        </Container>
 
         <View style={[styles.progressWrap, { backgroundColor: colors.card, borderColor: colors.border, shadowColor: colors.shadow }]}>
           <View style={styles.progressHeader}>
@@ -84,6 +83,7 @@ export function SubjectScreen({ subject, onBack, onOpenQuestion, onProfile, onBu
             <QuestionCard key={q.id} item={{ ...q, categoryName: activeCategory }} index={i} onPress={() => onOpenQuestion(q)} />
           ))}
         </View>
+        </Container>
       </ScrollView>
     </View>
   );

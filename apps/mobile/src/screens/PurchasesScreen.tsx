@@ -46,8 +46,8 @@ export function PurchasesScreen({ onBack, onGoPlans, onProfile }: Props) {
             </View>
           ))}
         </View>
-      </ScrollView>
         </Container>
+      </ScrollView>
     </View>
   );
 }

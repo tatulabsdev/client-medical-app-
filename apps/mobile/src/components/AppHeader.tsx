@@ -144,6 +144,6 @@ const styles = StyleSheet.create({
   buyWrap: { borderRadius: radius.full, overflow: 'hidden', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 14, elevation: 8 },
   buyPill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 11, paddingVertical: 7, borderRadius: radius.full, overflow: 'hidden' },
   buyShine: { position: 'absolute', top: 0, left: 0, right: 0, height: '48%', backgroundColor: 'rgba(255,255,255,0.28)' },
-  buyBorder: { ...StyleSheet.absoluteFillObject, borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' },
+  buyBorder: { ...StyleSheet.absoluteFill, borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' },
   buyText: { fontFamily: fonts.headingBold, fontSize: 11, color: '#FFFFFF' },
 });

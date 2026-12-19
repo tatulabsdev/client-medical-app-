@@ -38,8 +38,8 @@ export function WeakTopicsScreen({ onBack, onProfile, onBuy }: Props) {
             </View>
           ))}
         </View>
-      </ScrollView>
         </Container>
+      </ScrollView>
     </View>
   );
 }

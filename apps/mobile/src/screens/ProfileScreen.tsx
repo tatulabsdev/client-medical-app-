@@ -80,8 +80,8 @@ export function ProfileScreen({ onGo }: Props) {
           <Ionicons name="log-out-outline" size={18} color={colors.purple[600]} />
           <Text style={[styles.logoutText, { color: colors.purple[700] }]}>Log out</Text>
         </TouchableOpacity>
-      </ScrollView>
         </Container>
+      </ScrollView>
 
       <BottomNav
         active="profile"

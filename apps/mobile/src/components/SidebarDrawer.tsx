@@ -54,7 +54,7 @@ export function SidebarDrawer({ onNavigate }: Props) {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { ...StyleSheet.absoluteFillObject, zIndex: 80 },
+  backdrop: { ...StyleSheet.absoluteFill, zIndex: 80 },
   panel: {
     position: 'absolute',
     left: 0,

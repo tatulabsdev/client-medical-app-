@@ -31,8 +31,8 @@ export function BookmarksScreen({ onBack, onOpenQuestion, onProfile, onBuy }: Pr
             <QuestionCard key={q.id} item={q} index={i} onPress={() => { playFeedback('tap'); onOpenQuestion(q); }} />
           ))}
         </View>
-      </ScrollView>
         </Container>
+      </ScrollView>
     </View>
   );
 }
