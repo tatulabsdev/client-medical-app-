@@ -2,15 +2,16 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Switch, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppHeader } from '../components/AppHeader';
-import { GlassButton } from '../components/GlassButton';
 import { useTheme, fonts, radius, spacing } from '../theme';
 import { Container } from '../components/Container';
 import { playFeedback } from '../utils/feedback';
+import { useShell } from '../context/ShellContext';
 
 type Props = { onBack: () => void; onProfile: () => void; onBuy: () => void };
 
 export function SettingsScreen({ onBack, onProfile, onBuy }: Props) {
   const { colors, isDark, toggle } = useTheme();
+  const { sidebarPinned, setSidebarPinned } = useShell();
   const [sound, setSound] = useState(true);
   const [haptics, setHaptics] = useState(true);
   const [autoBreak, setAutoBreak] = useState(true);
@@ -30,6 +31,7 @@ export function SettingsScreen({ onBack, onProfile, onBuy }: Props) {
           <Row icon="phone-portrait-outline" label="Haptic feedback" sub="Vibration on taps & actions" value={haptics} onChange={setHaptics} divider />
           <Row icon={isDark ? 'moon' : 'sunny'} label="Dark mode" sub="Switch between light & dark theme" value={isDark} onChange={() => { playFeedback('tap'); toggle(); }} divider />
           <Row icon="cafe-outline" label="Auto break alerts" sub="Remind after every 25 min session" value={autoBreak} onChange={setAutoBreak} divider />
+          <Row icon="lock-closed-outline" label="Keep sidebar open" sub="Desktop: pin the menu instead of auto-hide" value={sidebarPinned} onChange={(v: boolean) => { playFeedback('tap'); setSidebarPinned(v); }} divider />
         </View>
 
         <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, shadowColor: colors.shadow }]}>
@@ -45,11 +47,6 @@ export function SettingsScreen({ onBack, onProfile, onBuy }: Props) {
           </TouchableOpacity>
         </View>
 
-        <View style={[styles.dangerZone, { backgroundColor: isDark ? '#2A1416' : '#FFF5F5', borderColor: isDark ? '#7F1D1D' : '#FCD4D4' }]}>
-          <Text style={[styles.dangerTitle, { color: isDark ? '#FCA5A5' : '#B91C1C' }]}>Danger zone</Text>
-          <Text style={[styles.dangerSub, { color: isDark ? '#FECACA' : '#7F1D1D' }]}>This permanently removes your account, bookmarks, notes and progress. It cannot be undone.</Text>
-          <GlassButton label="Delete Account" icon="trash-outline" variant="danger" fullWidth onPress={() => playFeedback('error')} style={{ marginTop: spacing.md }} />
-        </View>
         </Container>
       </ScrollView>
     </View>

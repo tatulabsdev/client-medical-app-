@@ -1,3 +1,4 @@
+import { Container } from '../components/Container';
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -52,6 +53,7 @@ export function AnalyticsScreen({ onGo }: Props) {
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
       <AppHeader title="Analytics" onProfile={() => onGo('profile')} onBuy={() => onGo('plans')} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
+<Container maxWidth={1200}>
         <StreakCard streak={12} todayGoal={15} todayDone={8} />
 
         <View style={styles.ringRow}>
@@ -194,7 +196,8 @@ export function AnalyticsScreen({ onGo }: Props) {
             </TouchableOpacity>
           </View>
         </View>
-      </ScrollView>
+      </Container>
+</ScrollView>
 
       <BottomNav
         active="analytics"

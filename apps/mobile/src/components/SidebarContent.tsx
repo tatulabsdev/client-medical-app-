@@ -2,176 +2,217 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useTheme, fonts, radius, spacing } from '../theme';
-import { subjectsByYear, userProfile, years, Subject } from '../data/mock';
+import { useTheme, fonts, radius } from '../theme';
+import { subjectsByYear, years, Subject } from '../data/mock';
 import { playFeedback } from '../utils/feedback';
+import { useShell } from '../context/ShellContext';
+import { Avatar } from './Avatar';
 
 type Props = {
   onNavigate: (target: string, subject?: Subject) => void;
-  onClose?: () => void;
   activeKey?: string;
+  /** icon-only rail */
+  collapsed?: boolean;
+  onClose?: () => void;
+  onTogglePin?: () => void;
+  pinned?: boolean;
 };
 
-const FEATURES = [
-  { key: 'home', label: 'Home', icon: 'home-outline' as const },
-  { key: 'subjects', label: 'Subjects', icon: 'library-outline' as const },
-  { key: 'bookmarks', label: 'Bookmarks', icon: 'bookmark-outline' as const },
-  { key: 'weakTopics', label: 'Weak Topics', icon: 'warning-outline' as const },
-  { key: 'reminders', label: 'Reminders & Break Alerts', icon: 'alarm-outline' as const },
-  { key: 'community', label: 'Community Hall', icon: 'people-outline' as const },
-  { key: 'plans', label: 'Offers & Plans', icon: 'diamond-outline' as const },
-  { key: 'purchases', label: 'My Purchases', icon: 'card-outline' as const },
-  { key: 'analytics', label: 'Analytics', icon: 'stats-chart-outline' as const },
-  { key: 'profile', label: 'Profile & Account', icon: 'person-outline' as const },
-  { key: 'settings', label: 'Settings', icon: 'settings-outline' as const },
+type Item = { key: string; label: string; icon: keyof typeof Ionicons.glyphMap; activeIcon: keyof typeof Ionicons.glyphMap; badge?: number };
+
+const GROUPS: { title: string; items: Item[] }[] = [
+  {
+    title: 'STUDY',
+    items: [
+      { key: 'home', label: 'Home', icon: 'home-outline', activeIcon: 'home' },
+      { key: 'subjects', label: 'Subjects', icon: 'library-outline', activeIcon: 'library' },
+      { key: 'focus', label: 'Focus Mode', icon: 'timer-outline', activeIcon: 'timer' },
+      { key: 'bookmarks', label: 'Bookmarks', icon: 'bookmark-outline', activeIcon: 'bookmark' },
+      { key: 'weakTopics', label: 'Weak Topics', icon: 'warning-outline', activeIcon: 'warning' },
+      { key: 'reminders', label: 'Reminders', icon: 'alarm-outline', activeIcon: 'alarm' },
+    ],
+  },
+  {
+    title: 'GROW',
+    items: [
+      { key: 'analytics', label: 'Analytics', icon: 'stats-chart-outline', activeIcon: 'stats-chart' },
+      { key: 'community', label: 'Community Hall', icon: 'people-outline', activeIcon: 'people' },
+      { key: 'plans', label: 'Offers & Plans', icon: 'diamond-outline', activeIcon: 'diamond' },
+      { key: 'purchases', label: 'My Purchases', icon: 'card-outline', activeIcon: 'card' },
+    ],
+  },
+  {
+    title: 'ACCOUNT',
+    items: [
+      { key: 'profile', label: 'Profile', icon: 'person-outline', activeIcon: 'person' },
+      { key: 'settings', label: 'Settings', icon: 'settings-outline', activeIcon: 'settings' },
+      { key: 'contact', label: 'Contact Us', icon: 'headset-outline', activeIcon: 'headset' },
+    ],
+  },
 ];
 
-export function SidebarContent({ onNavigate, onClose, activeKey }: Props) {
+export function SidebarContent({ onNavigate, activeKey, collapsed = false, onClose, onTogglePin, pinned }: Props) {
   const { colors } = useTheme();
-  const [expandedYear, setExpandedYear] = useState<string | null>(userProfile.registeredYearId);
+  const { user, logout, timer } = useShell();
+  const [openYear, setOpenYear] = useState<string | null>(user.yearId);
 
-  const handleGo = (key: string, subject?: Subject) => {
+  const go = (key: string, subject?: Subject) => {
     playFeedback('tap');
     onNavigate(key, subject);
   };
 
+  const mmss = `${String(Math.floor(timer.remaining / 60)).padStart(2, '0')}:${String(timer.remaining % 60).padStart(2, '0')}`;
+
   return (
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
-      <View style={styles.topRow}>
-        <View style={styles.brandRow}>
-          <LinearGradient colors={['#B39DFF', '#7C3AED', '#5B21B6']} style={styles.brandIcon}>
-            <Ionicons name="medical" size={18} color="#fff" />
-          </LinearGradient>
-          <View>
-            <Text style={[styles.brandTitle, { color: colors.navy }]}>MBBS Study</Text>
-            <Text style={[styles.brandSub, { color: colors.muted }]}>Practical Exam Prep</Text>
+    <View style={{ flex: 1 }}>
+      {/* brand */}
+      <View style={[styles.brandRow, collapsed && { justifyContent: 'center' }]}>
+        <LinearGradient colors={['#B39DFF', '#7C3AED', '#4C1D95']} style={styles.brandIcon}>
+          <Ionicons name="medkit" size={19} color="#fff" />
+        </LinearGradient>
+        {!collapsed && (
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.brandTitle, { color: colors.navy }]} numberOfLines={1}>MBBS Study</Text>
+            <Text style={[styles.brandSub, { color: colors.muted }]} numberOfLines={1}>Practical Exam Prep</Text>
           </View>
-        </View>
-        {onClose && (
-          <TouchableOpacity
-            style={[styles.closeBtn, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}
-            onPress={() => { playFeedback('tap'); onClose(); }}
-          >
-            <Ionicons name="close" size={18} color={colors.navy} />
+        )}
+        {!collapsed && onTogglePin && (
+          <TouchableOpacity onPress={onTogglePin} style={[styles.smallBtn, { backgroundColor: pinned ? colors.purple[500] : colors.cardAlt, borderColor: colors.border }]}>
+            <Ionicons name={pinned ? 'lock-closed' : 'lock-open-outline'} size={14} color={pinned ? '#fff' : colors.muted} />
+          </TouchableOpacity>
+        )}
+        {!collapsed && onClose && (
+          <TouchableOpacity onPress={() => { playFeedback('tap'); onClose(); }} style={[styles.smallBtn, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}>
+            <Ionicons name="close" size={16} color={colors.navy} />
           </TouchableOpacity>
         )}
       </View>
 
-      <View style={[styles.userCard, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}>
-        <LinearGradient colors={['#A78BFA', '#7C3AED', '#5B21B6']} style={styles.userDp}>
-          <Text style={styles.userInitial}>{userProfile.avatarInitial}</Text>
-        </LinearGradient>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.userName, { color: colors.navy }]}>{userProfile.name}</Text>
-          <Text style={[styles.userMeta, { color: colors.muted }]} numberOfLines={1}>
-            {userProfile.registeredYearLabel} · {userProfile.college}
-          </Text>
-        </View>
-      </View>
-
-      <Text style={[styles.sectionLabel, { color: colors.purple[600] }]}>EXPLORE BY YEAR & SUBJECT</Text>
-
-      {years.map((y) => {
-        const expanded = expandedYear === y.id;
-        const subjects = subjectsByYear[y.id] ?? [];
-        const isRegistered = y.id === userProfile.registeredYearId;
-        return (
-          <View key={y.id} style={{ marginBottom: 6 }}>
-            <TouchableOpacity
-              style={[styles.yearRow, { backgroundColor: expanded ? colors.purple[50] : colors.cardAlt, borderColor: colors.border }]}
-              activeOpacity={0.85}
-              onPress={() => { playFeedback('tap'); setExpandedYear(expanded ? null : y.id); }}
-            >
-              <View style={[styles.yearDot, { backgroundColor: expanded ? colors.purple[500] : colors.purple[300] }]} />
-              <Text style={[styles.yearText, { color: colors.navy }]}>
-                {y.name} {isRegistered ? '★' : ''}
-              </Text>
-              <Text style={[styles.yearCount, { color: colors.muted }]}>{subjects.length} sub</Text>
-              <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />
-            </TouchableOpacity>
-
-            {expanded && (
-              <View style={styles.subjectList}>
-                {subjects.map((sub) => (
-                  <TouchableOpacity
-                    key={sub.id}
-                    style={[styles.subjectRow, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}
-                    activeOpacity={0.85}
-                    onPress={() => handleGo('subject', sub)}
-                  >
-                    <View style={[styles.subjectAccent, { backgroundColor: sub.accent }]} />
-                    <View style={{ flex: 1 }}>
-                      <Text style={[styles.subjectName, { color: colors.navy }]} numberOfLines={1}>{sub.name}</Text>
-                      <Text style={[styles.subjectMeta, { color: colors.muted }]}>
-                        {sub.categories.length} topics · {sub.topics} questions
-                      </Text>
-                    </View>
-                    <Ionicons name="chevron-forward" size={14} color={colors.muted} />
-                  </TouchableOpacity>
-                ))}
-              </View>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 12 }} style={{ flex: 1 }}>
+        {GROUPS.map((g) => (
+          <View key={g.title} style={{ marginBottom: 6 }}>
+            {collapsed ? (
+              <View style={[styles.groupLine, { backgroundColor: colors.border }]} />
+            ) : (
+              <Text style={[styles.groupLabel, { color: colors.muted }]}>{g.title}</Text>
             )}
+            {g.items.map((it) => {
+              const active = activeKey === it.key;
+              const timerLive = it.key === 'focus' && timer.running;
+              return (
+                <TouchableOpacity
+                  key={it.key}
+                  activeOpacity={0.8}
+                  onPress={() => go(it.key)}
+                  style={[
+                    styles.item,
+                    collapsed && { justifyContent: 'center', paddingHorizontal: 0 },
+                    active && { backgroundColor: colors.purple[50], borderColor: colors.purple[300] },
+                  ]}
+                >
+                  {active && <View style={[styles.activeBar, { backgroundColor: colors.purple[500] }]} />}
+                  <View style={[styles.itemIcon, active && { backgroundColor: colors.purple[500] }]}>
+                    <Ionicons name={active ? it.activeIcon : it.icon} size={18} color={active ? '#fff' : colors.purple[600]} />
+                  </View>
+                  {!collapsed && (
+                    <>
+                      <Text style={[styles.itemText, { color: active ? colors.purple[700] : colors.navy }]} numberOfLines={1}>{it.label}</Text>
+                      {timerLive && (
+                        <View style={[styles.livePill, { backgroundColor: colors.coral[100] }]}>
+                          <Text style={[styles.liveText, { color: colors.coral[600] }]}>{mmss}</Text>
+                        </View>
+                      )}
+                    </>
+                  )}
+                </TouchableOpacity>
+              );
+            })}
           </View>
-        );
-      })}
+        ))}
 
-      <Text style={[styles.sectionLabel, { color: colors.purple[600], marginTop: 14 }]}>ALL SECTIONS</Text>
+        {!collapsed && (
+          <View style={{ marginTop: 4 }}>
+            <Text style={[styles.groupLabel, { color: colors.muted }]}>EXPLORE BY YEAR</Text>
+            {years.map((y) => {
+              const open = openYear === y.id;
+              const subs = subjectsByYear[y.id] ?? [];
+              return (
+                <View key={y.id}>
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    onPress={() => { playFeedback('tap'); setOpenYear(open ? null : y.id); }}
+                    style={styles.yearRow}
+                  >
+                    <View style={[styles.yearDot, { backgroundColor: open ? colors.purple[500] : colors.purple[300] }]} />
+                    <Text style={[styles.yearText, { color: colors.navy }]}>{y.name}{y.id === user.yearId ? '  ★' : ''}</Text>
+                    <Text style={[styles.yearCount, { color: colors.muted }]}>{subs.length}</Text>
+                    <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={14} color={colors.muted} />
+                  </TouchableOpacity>
+                  {open && subs.map((s) => (
+                    <TouchableOpacity key={s.id} activeOpacity={0.8} onPress={() => go('subject', s)} style={styles.subRow}>
+                      <View style={[styles.subBar, { backgroundColor: s.accent }]} />
+                      <Text style={[styles.subText, { color: colors.navy }]} numberOfLines={1}>{s.name}</Text>
+                      <Ionicons name="chevron-forward" size={13} color={colors.muted} />
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              );
+            })}
+          </View>
+        )}
+      </ScrollView>
 
-      {FEATURES.map((f) => {
-        const active = activeKey === f.key;
-        return (
-          <TouchableOpacity
-            key={f.key}
-            style={[styles.featureRow, { backgroundColor: colors.cardAlt, borderColor: active ? colors.purple[400] : colors.border }]}
-            activeOpacity={0.85}
-            onPress={() => handleGo(f.key)}
-          >
-            <View style={[styles.featureIcon, { backgroundColor: active ? colors.purple[500] : colors.purple[50] }]}>
-              <Ionicons name={f.icon} size={18} color={active ? '#fff' : colors.purple[600]} />
+      {/* footer: user + logout, always visible */}
+      <View style={[styles.footer, { borderTopColor: colors.border }]}>
+        {!collapsed ? (
+          <TouchableOpacity activeOpacity={0.85} onPress={() => go('profile')} style={[styles.userCard, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}>
+            <Avatar size={40} online />
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.userName, { color: colors.navy }]} numberOfLines={1}>{user.name}</Text>
+              <Text style={[styles.userMeta, { color: colors.muted }]} numberOfLines={1}>{years.find((y) => y.id === user.yearId)?.name} · {user.college}</Text>
             </View>
-            <Text style={[styles.featureText, { color: active ? colors.purple[700] : colors.navy }]}>{f.label}</Text>
-            <Ionicons name="chevron-forward" size={15} color={colors.muted} />
           </TouchableOpacity>
-        );
-      })}
-
-      <TouchableOpacity
-        style={[styles.logoutRow, { borderColor: colors.purple[300], backgroundColor: colors.cardAlt }]}
-        activeOpacity={0.85}
-        onPress={() => { playFeedback('error'); onClose?.(); }}
-      >
-        <Ionicons name="log-out-outline" size={18} color={colors.purple[600]} />
-        <Text style={[styles.logoutText, { color: colors.purple[600] }]}>Log out</Text>
-      </TouchableOpacity>
-    </ScrollView>
+        ) : (
+          <View style={{ alignItems: 'center', marginBottom: 8 }}><Avatar size={40} online /></View>
+        )}
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={() => { playFeedback('tap'); onClose?.(); logout(); }}
+          style={[styles.logout, { borderColor: colors.coral[300], backgroundColor: colors.coral[50] }, collapsed && { paddingHorizontal: 0 }]}
+        >
+          <Ionicons name="log-out-outline" size={18} color={colors.coral[600]} />
+          {!collapsed && <Text style={[styles.logoutText, { color: colors.coral[600] }]}>Log out</Text>}
+        </TouchableOpacity>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  brandIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14, minHeight: 40 },
+  brandIcon: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   brandTitle: { fontFamily: fonts.headingExtraBold, fontSize: 16 },
-  brandSub: { fontFamily: fonts.body, fontSize: 10.5 },
-  closeBtn: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
-  userCard: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.xl, padding: 10, borderWidth: 1, marginBottom: 12 },
-  userDp: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
-  userInitial: { fontFamily: fonts.headingExtraBold, fontSize: 18, color: '#fff' },
-  userName: { fontFamily: fonts.headingBold, fontSize: 13.5 },
+  brandSub: { fontFamily: fonts.body, fontSize: 11 },
+  smallBtn: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  groupLabel: { fontFamily: fonts.bodyBold, fontSize: 10, letterSpacing: 1.2, marginTop: 8, marginBottom: 4, paddingHorizontal: 10 },
+  groupLine: { height: 1, marginVertical: 8, marginHorizontal: 14 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: 8, paddingVertical: 7, borderRadius: radius.lg, borderWidth: 1, borderColor: 'transparent', marginBottom: 2, overflow: 'hidden' },
+  activeBar: { position: 'absolute', left: 0, top: 9, bottom: 9, width: 3, borderRadius: 3 },
+  itemIcon: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  itemText: { flex: 1, fontFamily: fonts.headingSemi, fontSize: 13 },
+  livePill: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99 },
+  liveText: { fontFamily: fonts.bodyBold, fontSize: 11 },
+  yearRow: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 12, paddingVertical: 9 },
+  yearDot: { width: 7, height: 7, borderRadius: 4 },
+  yearText: { flex: 1, fontFamily: fonts.headingSemi, fontSize: 12.5 },
+  yearCount: { fontFamily: fonts.bodyMedium, fontSize: 11 },
+  subRow: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingLeft: 30, paddingRight: 12, paddingVertical: 8 },
+  subBar: { width: 3, height: 18, borderRadius: 3 },
+  subText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 12.5 },
+  footer: { borderTopWidth: 1, paddingTop: 12, gap: 8 },
+  userCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 9, borderRadius: radius.xl, borderWidth: 1 },
+  userName: { fontFamily: fonts.headingBold, fontSize: 13 },
   userMeta: { fontFamily: fonts.body, fontSize: 11 },
-  sectionLabel: { fontFamily: fonts.headingExtraBold, fontSize: 10, letterSpacing: 1, marginBottom: 6, marginTop: 4 },
-  yearRow: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: radius.lg, paddingHorizontal: 12, paddingVertical: 11, borderWidth: 1 },
-  yearDot: { width: 8, height: 8, borderRadius: 4 },
-  yearText: { fontFamily: fonts.headingBold, fontSize: 13, flex: 1 },
-  yearCount: { fontFamily: fonts.body, fontSize: 10.5 },
-  subjectList: { marginTop: 6, gap: 6, paddingLeft: 8 },
-  subjectRow: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: radius.md, paddingHorizontal: 10, paddingVertical: 9, borderWidth: 1 },
-  subjectAccent: { width: 4, height: 26, borderRadius: 4 },
-  subjectName: { fontFamily: fonts.headingSemi, fontSize: 12.5 },
-  subjectMeta: { fontFamily: fonts.body, fontSize: 10 },
-  featureRow: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.lg, padding: 10, borderWidth: 1, marginBottom: 6 },
-  featureIcon: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  featureText: { flex: 1, fontFamily: fonts.headingSemi, fontSize: 12.5 },
-  logoutRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: radius.lg, paddingVertical: 12, borderWidth: 1.5, marginTop: 10 },
+  logout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: radius.lg, paddingVertical: 11, borderWidth: 1 },
   logoutText: { fontFamily: fonts.headingBold, fontSize: 13 },
 });

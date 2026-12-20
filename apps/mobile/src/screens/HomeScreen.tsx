@@ -1,3 +1,4 @@
+import { Container } from '../components/Container';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,12 +11,14 @@ import { BottomNav } from '../components/BottomNav';
 import { GlassButton } from '../components/GlassButton';
 import { PressableScale } from '../components/PressableScale';
 import {
-  subjectsByYear, years, weakTopics, communityPosts, userProfile, bookmarkedQuestions, remindersList, Subject,
+  subjectsByYear, years, weakTopics, communityPosts, bookmarkedQuestions, remindersList, Subject,
 } from '../data/mock';
 import { useTheme, fonts, radius, spacing } from '../theme';
 import { playFeedback } from '../utils/feedback';
 import { useResponsive } from '../utils/useResponsive';
 import { Grid } from '../components/Grid';
+import { Reveal } from '../components/Reveal';
+import { useShell } from '../context/ShellContext';
 
 type Props = {
   onOpenSubject: (subject: Subject) => void;
@@ -28,25 +31,27 @@ const QUICK_TILES = [
   { key: 'reminders', label: 'Reminders', sub: 'Break & study alerts', icon: 'alarm-outline', color: '#0284C7', bg: '#E0F2FE' },
   { key: 'purchases', label: 'My Purchases', sub: 'Plans & coupons', icon: 'diamond-outline', color: '#16A34A', bg: '#DCFCE7' },
   { key: 'analytics', label: 'Analytics', sub: 'Performance', icon: 'stats-chart-outline', color: '#4F46E5', bg: '#E0E7FF' },
-  { key: 'settings', label: 'Settings', sub: 'Preferences', icon: 'settings-outline', color: '#565270', bg: '#EEF0F6' },
+  { key: 'focus', label: 'Focus Mode', sub: 'Timer & no-distraction', icon: 'timer-outline', color: '#565270', bg: '#EEF0F6' },
 ] as const;
 
 export function HomeScreen({ onOpenSubject, onGo }: Props) {
   const { colors, isDark } = useTheme();
+  const { user } = useShell();
   const { quickCols, subjectCols, postCols } = useResponsive();
-  const [yearId, setYearId] = useState(userProfile.registeredYearId);
+  const [yearId, setYearId] = useState(user.yearId);
   const subjects = subjectsByYear[yearId];
   const currentYear = years.find((y) => y.id === yearId);
-  const registeredYear = years.find((y) => y.id === userProfile.registeredYearId);
+  const registeredYear = years.find((y) => y.id === user.yearId);
 
   return (
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
       <AppHeader onProfile={() => onGo('profile')} onBuy={() => onGo('plans')} />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 118 }} showsVerticalScrollIndicator={false}>
+<Container maxWidth={1200}>
         <View style={styles.greetingRow}>
           <View>
-            <Text style={[styles.hello, { color: colors.navy }]}>Hi, {userProfile.name.split(' ')[0]} 👋</Text>
+            <Text style={[styles.hello, { color: colors.navy }]}>Hi, {user.name.split(' ')[0]} 👋</Text>
             <Text style={[styles.tagline, { color: colors.muted }]}>Registered Year: {registeredYear?.name}</Text>
           </View>
           <View style={[styles.regBadge, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}>
@@ -55,10 +60,10 @@ export function HomeScreen({ onOpenSubject, onGo }: Props) {
           </View>
         </View>
 
-        <YearTabBar selectedYearId={yearId} registeredYearId={userProfile.registeredYearId} onSelect={setYearId} />
+        <YearTabBar selectedYearId={yearId} registeredYearId={user.yearId} onSelect={setYearId} />
 
-        <OfferBanner />
-        <StreakCard />
+        <Reveal delay={80}><OfferBanner /></Reveal>
+        <Reveal delay={160}><StreakCard /></Reveal>
 
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.navy }]}>Quick access</Text>
@@ -192,7 +197,8 @@ export function HomeScreen({ onOpenSubject, onGo }: Props) {
             ))}
           </Grid>
         </View>
-      </ScrollView>
+      </Container>
+</ScrollView>
 
       <BottomNav
         active="home"

@@ -1,13 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
-import { Ionicons } from '@expo/vector-icons';
-import { Poppins_700Bold, Poppins_800ExtraBold } from '@expo-google-fonts/poppins';
+import { appFonts } from './src/fonts';
 
 import { ThemeProvider, useTheme } from './src/theme';
-import { ShellProvider } from './src/context/ShellContext';
+import { ShellProvider, useShell } from './src/context/ShellContext';
+import { NotificationPanel } from './src/components/NotificationPanel';
+import { SearchOverlay } from './src/components/SearchOverlay';
+import { SplashScreen, WelcomeScreen, RegisterScreen, PlansSuggestScreen, LoginScreen } from './src/screens/AuthScreens';
+import { FocusScreen } from './src/screens/FocusScreen';
+import { ContactScreen } from './src/screens/ContactScreen';
 import { MobileFrame } from './src/components/MobileFrame';
 import { ScreenFade } from './src/components/ScreenFade';
 import { SidebarDrawer } from './src/components/SidebarDrawer';
@@ -42,14 +46,28 @@ type Screen =
   | { name: 'weakTopics' }
   | { name: 'reminders' }
   | { name: 'purchases' }
-  | { name: 'settings' };
+  | { name: 'settings' }
+  | { name: 'focus' }
+  | { name: 'contact' };
 
 function AppInner() {
   const { isDark } = useTheme();
   const { isDesktop } = useResponsive();
+  const { stage, focusMode, registerNavigator, setNotifOpen } = useShell();
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
 
-  const go = (name: any) => setScreen({ name });
+  const go = (name: any) => { setNotifOpen(false); setScreen({ name }); };
+  useEffect(() => { registerNavigator((n) => go(n)); }, []);
+  // fresh session always lands on Home
+  useEffect(() => { if (stage === 'login' || stage === 'welcome') setScreen({ name: 'home' }); }, [stage]);
+
+  if (stage === 'splash') return <SplashScreen />;
+  if (stage === 'welcome') return <WelcomeScreen />;
+  if (stage === 'register') return <RegisterScreen />;
+  if (stage === 'plans') return <PlansSuggestScreen />;
+  if (stage === 'login') return <LoginScreen />;
+
+  const activeKey = screen.name === 'subject' || screen.name === 'question' ? 'subjects' : screen.name;
 
   const handleBackFromQuestion = () => {
     if (screen.name !== 'question') return;
@@ -63,7 +81,7 @@ function AppInner() {
       setScreen({ name: 'subject', subject });
       return;
     }
-    if (['home', 'subjects', 'community', 'analytics', 'profile', 'plans', 'bookmarks', 'weakTopics', 'reminders', 'purchases', 'settings'].includes(target)) {
+    if (['home', 'subjects', 'community', 'analytics', 'profile', 'plans', 'bookmarks', 'weakTopics', 'reminders', 'purchases', 'settings', 'focus', 'contact'].includes(target)) {
       setScreen({ name: target as any });
     }
   };
@@ -73,12 +91,12 @@ function AppInner() {
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <MobileFrame>
         <View style={{ flex: 1, flexDirection: isDesktop ? 'row' : 'column' }}>
-          {isDesktop && (
-            <DesktopSidebar onNavigate={handleSidebarNavigate} activeKey={screen.name} />
+          {isDesktop && !focusMode && (
+            <DesktopSidebar onNavigate={handleSidebarNavigate} activeKey={activeKey} />
           )}
 
           <View style={{ flex: 1, alignItems: 'center' }}>
-            <View style={{ flex: 1, width: '100%', maxWidth: 1200 }}>
+            <View style={{ flex: 1, width: '100%' }}>
               <ScreenFade screenKey={screen.name}>
                 {screen.name === 'home' && (
                   <HomeScreen
@@ -128,31 +146,41 @@ function AppInner() {
                 {screen.name === 'reminders' && <RemindersScreen onBack={() => setScreen({ name: 'profile' })} onProfile={() => go('profile')} onBuy={() => go('plans')} />}
                 {screen.name === 'purchases' && <PurchasesScreen onBack={() => setScreen({ name: 'profile' })} onGoPlans={() => go('plans')} onProfile={() => go('profile')} />}
                 {screen.name === 'settings' && <SettingsScreen onBack={() => setScreen({ name: 'profile' })} onProfile={() => go('profile')} onBuy={() => go('plans')} />}
+                {screen.name === 'focus' && <FocusScreen onGo={go} onProfile={() => go('profile')} onBuy={() => go('plans')} />}
+                {screen.name === 'contact' && <ContactScreen onBack={() => setScreen({ name: 'profile' })} onProfile={() => go('profile')} onBuy={() => go('plans')} />}
               </ScreenFade>
 
-              {!isDesktop && <SidebarDrawer onNavigate={handleSidebarNavigate} />}
+              {!isDesktop && !focusMode && <SidebarDrawer onNavigate={handleSidebarNavigate} activeKey={activeKey} />}
+              <NotificationPanel />
             </View>
           </View>
         </View>
       </MobileFrame>
+      <SearchOverlay
+        onOpenSubject={(subject) => setScreen({ name: 'subject', subject })}
+        onOpenQuestion={(question) => setScreen({ name: 'question', question, backTo: 'home' })}
+      />
     </>
   );
 }
 
-export default function App() {
-  useFonts(
-    Platform.OS === 'web'
-      ? {}
-      : { ...Ionicons.font, Poppins_700Bold, Poppins_800ExtraBold }
-  );
+function FontGate({ children }: { children: React.ReactNode }) {
+  const [loaded, error] = useFonts(appFonts as any);
+  // Never block forever: if a font fails, render anyway with system fallbacks.
+  if (!loaded && !error) return <View style={{ flex: 1, backgroundColor: '#F7F5FD' }} />;
+  return <>{children}</>;
+}
 
+export default function App() {
   return (
     <SafeAreaProvider>
-      <ThemeProvider>
-        <ShellProvider>
-          <AppInner />
-        </ShellProvider>
-      </ThemeProvider>
+      <FontGate>
+        <ThemeProvider>
+          <ShellProvider>
+            <AppInner />
+          </ShellProvider>
+        </ThemeProvider>
+      </FontGate>
     </SafeAreaProvider>
   );
 }

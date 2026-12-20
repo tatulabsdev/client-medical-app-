@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, fonts, radius } from '../theme';
 import { playFeedback } from '../utils/feedback';
 import { useResponsive } from '../utils/useResponsive';
+import { useShell } from '../context/ShellContext';
 
 const TABS = [
   { key: 'home', label: 'Home', icon: 'home-outline' as const, activeIcon: 'home' as const },
@@ -19,6 +20,9 @@ export function BottomNav({ active, onChange }: { active: string; onChange: (key
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { isDesktop } = useResponsive();
+  const { focusMode } = useShell();
+  // Desktop uses the sidebar; focus mode hides all chrome.
+  if (isDesktop || focusMode) return null;
 
   return (
     <View pointerEvents="box-none" style={[styles.outer, { bottom: Math.max(insets.bottom, 12) }]}>
@@ -29,7 +33,7 @@ export function BottomNav({ active, onChange }: { active: string; onChange: (key
             backgroundColor: colors.tabBarBg,
             borderColor: colors.glassBorder,
             shadowColor: colors.shadow,
-            maxWidth: isDesktop ? 560 : 9999,
+            maxWidth: 560,
           },
         ]}
       >

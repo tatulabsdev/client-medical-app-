@@ -7,7 +7,7 @@ import { useTheme, fonts, radius, spacing } from '../theme';
 import { useShell } from '../context/ShellContext';
 import { useResponsive } from '../utils/useResponsive';
 import { playFeedback } from '../utils/feedback';
-import { userProfile } from '../data/mock';
+import { Avatar } from './Avatar';
 
 type Props = {
   title?: string;
@@ -17,86 +17,109 @@ type Props = {
   onBuy?: () => void;
 };
 
+function IconBtn({ icon, onPress, badge, active }: { icon: keyof typeof Ionicons.glyphMap; onPress: () => void; badge?: number; active?: boolean }) {
+  const { colors } = useTheme();
+  return (
+    <TouchableOpacity
+      activeOpacity={0.75}
+      onPress={() => { playFeedback('tap'); onPress(); }}
+      style={[styles.iconBtn, { backgroundColor: active ? colors.purple[500] : colors.cardAlt, borderColor: colors.border }]}
+    >
+      <Ionicons name={icon} size={19} color={active ? '#fff' : colors.navy} />
+      {!!badge && (
+        <View style={[styles.badge, { backgroundColor: colors.coral[500], borderColor: colors.card }]}>
+          <Text style={styles.badgeText}>{badge > 9 ? '9+' : badge}</Text>
+        </View>
+      )}
+    </TouchableOpacity>
+  );
+}
+
 export function AppHeader({ title = 'MBBS Study', showBack, onBack, onProfile, onBuy }: Props) {
   const insets = useSafeAreaInsets();
   const { colors, isDark, toggle } = useTheme();
-  const { toggleSidebar } = useShell();
-  const { isDesktop } = useResponsive();
+  const { toggleDrawer, setNotifOpen, notifOpen, unreadCount, setSearchOpen, focusMode, setFocusMode, timer, navigate } = useShell();
+  const { isDesktop, isMobile } = useResponsive();
+  const mmss = `${String(Math.floor(timer.remaining / 60)).padStart(2, '0')}:${String(timer.remaining % 60).padStart(2, '0')}`;
+
+  // Distraction-free: header collapses to a slim bar.
+  if (focusMode) {
+    return (
+      <View style={[styles.wrap, { paddingTop: insets.top + 8, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
+        <View style={styles.row}>
+          <View style={styles.left}>
+            {showBack && <IconBtn icon="arrow-back" onPress={() => onBack?.()} />}
+            <View style={[styles.focusTag, { backgroundColor: colors.purple[50] }]}>
+              <Ionicons name="eye-off" size={14} color={colors.purple[600]} />
+              <Text style={[styles.focusTagText, { color: colors.purple[700] }]}>Focus mode</Text>
+            </View>
+          </View>
+          <View style={styles.right}>
+            <View style={[styles.timerChip, { backgroundColor: timer.mode === 'focus' ? colors.purple[500] : colors.success }]}>
+              <Ionicons name={timer.running ? 'pulse' : 'pause'} size={12} color="#fff" />
+              <Text style={styles.timerText}>{mmss}</Text>
+            </View>
+            <TouchableOpacity onPress={() => { playFeedback('tap'); setFocusMode(false); }} style={[styles.exit, { borderColor: colors.border, backgroundColor: colors.cardAlt }]}>
+              <Ionicons name="exit-outline" size={16} color={colors.navy} />
+              <Text style={[styles.exitText, { color: colors.navy }]}>Exit</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.wrap, { paddingTop: insets.top + 10, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
       <View style={styles.row}>
-        <View style={styles.left}>
+        <View style={[styles.left, isDesktop ? { flexShrink: 0 } : { flex: 1 }]}>
           {showBack ? (
-            <TouchableOpacity
-              style={[styles.iconBtn, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}
-              onPress={() => { playFeedback('tap'); onBack?.(); }}
-              activeOpacity={0.78}
-            >
-              <Ionicons name="arrow-back" size={20} color={colors.navy} />
-            </TouchableOpacity>
+            <IconBtn icon="arrow-back" onPress={() => onBack?.()} />
           ) : !isDesktop ? (
-            <TouchableOpacity
-              style={[styles.iconBtn, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}
-              onPress={() => { playFeedback('tap'); toggleSidebar(); }}
-              activeOpacity={0.78}
-            >
-              <Ionicons name="menu" size={21} color={colors.navy} />
-            </TouchableOpacity>
-          ) : (
-            <View style={{ width: 34, height: 34 }} />
-          )}
-
-          <TouchableOpacity
-            style={[styles.avatarWrap, { borderColor: colors.card, shadowColor: colors.shadow }]}
-            activeOpacity={0.88}
-            onPress={() => { playFeedback('tap'); onProfile?.(); }}
-          >
-            <LinearGradient colors={['#A78BFA', '#7C3AED', '#5B21B6']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.avatarGrad}>
-              <Text style={styles.avatarInitial}>{userProfile.avatarInitial}</Text>
+            <IconBtn icon="menu" onPress={toggleDrawer} />
+          ) : null}
+          <View style={styles.titleWrap}>
+            <LinearGradient colors={['#B39DFF', '#7C3AED']} style={styles.logo}>
+              <Ionicons name="medkit" size={13} color="#fff" />
             </LinearGradient>
-            <View style={[styles.onlineDot, { borderColor: colors.card }]} />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.center}>
-          <View style={styles.logoBox}>
-            <View style={[styles.crossH, { backgroundColor: colors.purple[500] }]} />
-            <View style={[styles.crossV, { backgroundColor: colors.purple[500] }]} />
-            <View style={[styles.crossCoral, { backgroundColor: colors.coral[500] }]} />
+            <Text style={[styles.title, { color: colors.navy }]} numberOfLines={1}>{title}</Text>
           </View>
-          <Text style={[styles.title, { color: colors.navy }]} numberOfLines={1}>{title}</Text>
         </View>
 
+        {isDesktop && (
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => { playFeedback('tap'); setSearchOpen(true); }}
+            style={[styles.searchBar, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}
+          >
+            <Ionicons name="search" size={17} color={colors.muted} />
+            <Text style={[styles.searchText, { color: colors.muted }]} numberOfLines={1}>Search questions, diagrams, key points…</Text>
+            <View style={[styles.kbd, { borderColor: colors.border }]}><Text style={[styles.kbdText, { color: colors.muted }]}>/</Text></View>
+          </TouchableOpacity>
+        )}
+
+        {isDesktop && <View style={{ flex: 1 }} />}
         <View style={styles.right}>
-          <TouchableOpacity
-            style={[styles.iconBtn, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}
-            activeOpacity={0.78}
-            onPress={() => { playFeedback('tap'); toggle(); }}
-          >
-            <Ionicons name={isDark ? 'sunny' : 'moon'} size={18} color={isDark ? '#FBBF24' : colors.purple[600]} />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.iconBtn, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}
-            activeOpacity={0.78}
-            onPress={() => playFeedback('tap')}
-          >
-            <Ionicons name="notifications-outline" size={19} color={colors.navy} />
-            <View style={[styles.bellBadge, { backgroundColor: colors.coral[500] }]} />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.buyWrap, { shadowColor: colors.shadow }]}
-            activeOpacity={0.9}
-            onPress={() => { playFeedback('tap'); onBuy?.(); }}
-          >
-            <LinearGradient colors={['#B39DFF', '#7C3AED', '#5B21B6']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.buyPill}>
-              <View style={styles.buyShine} />
-              <View style={styles.buyBorder} />
-              <Ionicons name="diamond" size={10} color="#fff" />
-              <Text style={styles.buyText}>Buy</Text>
-            </LinearGradient>
+          {!isDesktop && <IconBtn icon="search" onPress={() => setSearchOpen(true)} />}
+          {timer.running && (
+            <TouchableOpacity activeOpacity={0.85} onPress={() => navigate('focus')} style={[styles.timerChip, { backgroundColor: timer.mode === 'focus' ? colors.purple[500] : colors.success }]}>
+              <Ionicons name="timer" size={12} color="#fff" />
+              <Text style={styles.timerText}>{mmss}</Text>
+            </TouchableOpacity>
+          )}
+          {!isMobile && <IconBtn icon="eye-off-outline" onPress={() => setFocusMode(true)} />}
+          {!isMobile && <IconBtn icon={isDark ? 'sunny' : 'moon'} onPress={toggle} />}
+          <IconBtn icon={unreadCount ? 'notifications' : 'notifications-outline'} badge={unreadCount} active={notifOpen} onPress={() => setNotifOpen(!notifOpen)} />
+          {!isMobile && (
+            <TouchableOpacity activeOpacity={0.9} onPress={() => { playFeedback('tap'); onBuy?.(); }} style={[styles.buyWrap, { shadowColor: colors.shadow }]}>
+              <LinearGradient colors={['#B39DFF', '#7C3AED', '#5B21B6']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.buyPill}>
+                <Ionicons name="diamond" size={11} color="#fff" />
+                <Text style={styles.buyText}>Buy</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity activeOpacity={0.85} onPress={() => { playFeedback('tap'); onProfile?.(); }}>
+            <Avatar size={isMobile ? 38 : 42} online />
           </TouchableOpacity>
         </View>
       </View>
@@ -105,45 +128,27 @@ export function AppHeader({ title = 'MBBS Study', showBack, onBack, onProfile, o
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingHorizontal: spacing.md, paddingBottom: spacing.md, borderBottomWidth: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  left: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  right: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  iconBtn: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, borderWidth: 1 },
-  avatarWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 2.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.38,
-    shadowRadius: 10,
-    elevation: 10,
-  },
-  avatarGrad: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  avatarInitial: { fontFamily: fonts.headingExtraBold, fontSize: 16, color: '#FFFFFF' },
-  onlineDot: {
-    position: 'absolute',
-    bottom: -1,
-    right: -1,
-    width: 11,
-    height: 11,
-    borderRadius: 6,
-    backgroundColor: '#22C55E',
-    borderWidth: 2,
-  },
-  center: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, justifyContent: 'center' },
-  logoBox: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center', position: 'relative' },
-  crossH: { position: 'absolute', width: 18, height: 6, borderRadius: 2 },
-  crossV: { position: 'absolute', width: 6, height: 18, borderRadius: 2 },
-  crossCoral: { position: 'absolute', bottom: 0, right: 0, width: 5, height: 5, borderRadius: 3 },
-  title: { fontFamily: fonts.headingBold, fontSize: 14.5, maxWidth: 116 },
-  bellBadge: { position: 'absolute', top: 6, right: 6, width: 8, height: 8, borderRadius: 4 },
-  buyWrap: { borderRadius: radius.full, overflow: 'hidden', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 14, elevation: 8 },
-  buyPill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 11, paddingVertical: 7, borderRadius: radius.full, overflow: 'hidden' },
-  buyShine: { position: 'absolute', top: 0, left: 0, right: 0, height: '48%', backgroundColor: 'rgba(255,255,255,0.28)' },
-  buyBorder: { ...StyleSheet.absoluteFill, borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(255,255,255,0.55)' },
-  buyText: { fontFamily: fonts.headingBold, fontSize: 11, color: '#FFFFFF' },
+  wrap: { paddingHorizontal: spacing.lg, paddingBottom: spacing.md, borderBottomWidth: 1, zIndex: 20 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, width: '100%', maxWidth: 1200, alignSelf: 'center' },
+  left: { flexDirection: 'row', alignItems: 'center', gap: 10, minWidth: 0 },
+  right: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  titleWrap: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1, minWidth: 0 },
+  logo: { width: 26, height: 26, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  title: { fontFamily: fonts.headingBold, fontSize: 16, flexShrink: 1, minWidth: 0 },
+  iconBtn: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: radius.full, borderWidth: 1 },
+  badge: { position: 'absolute', top: -3, right: -3, minWidth: 17, height: 17, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderWidth: 2 },
+  badgeText: { color: '#fff', fontFamily: fonts.bodyBold, fontSize: 9 },
+  searchBar: { width: 520, maxWidth: '45%', marginLeft: 12, flexDirection: 'row', alignItems: 'center', gap: 10, height: 42, paddingHorizontal: 14, borderRadius: radius.full, borderWidth: 1 },
+  searchText: { flex: 1, fontFamily: fonts.body, fontSize: 13 },
+  kbd: { width: 22, height: 22, borderRadius: 6, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  kbdText: { fontFamily: fonts.bodyBold, fontSize: 11 },
+  buyWrap: { borderRadius: radius.full, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 14, elevation: 8 },
+  buyPill: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 15, height: 38, borderRadius: radius.full },
+  buyText: { fontFamily: fonts.headingBold, fontSize: 12.5, color: '#fff' },
+  timerChip: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 30, paddingHorizontal: 10, borderRadius: 15 },
+  timerText: { fontFamily: fonts.bodyBold, fontSize: 12, color: '#fff' },
+  focusTag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 11, height: 32, borderRadius: 16 },
+  focusTagText: { fontFamily: fonts.headingBold, fontSize: 12 },
+  exit: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 32, paddingHorizontal: 12, borderRadius: 16, borderWidth: 1 },
+  exitText: { fontFamily: fonts.headingSemi, fontSize: 12 },
 });

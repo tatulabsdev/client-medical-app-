@@ -1,116 +1,238 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal, Platform, Pressable, TextInput, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AppHeader } from '../components/AppHeader';
 import { BottomNav } from '../components/BottomNav';
-import { userProfile } from '../data/mock';
-import { useTheme, fonts, radius, spacing } from '../theme';
+import { Avatar } from '../components/Avatar';
+import { Field } from '../components/Field';
+import { GlassButton } from '../components/GlassButton';
 import { Container } from '../components/Container';
+import { Reveal } from '../components/Reveal';
+import { useShell } from '../context/ShellContext';
+import { years } from '../data/mock';
+import { useTheme, fonts, radius, spacing } from '../theme';
 import { playFeedback } from '../utils/feedback';
+import { pickImage } from '../utils/pickImage';
 
 type Props = { onGo: (screen: string) => void };
 
-const ROWS = [
-  { key: 'personal', icon: 'person-outline', label: '1. Personal details' },
-  { key: 'device', icon: 'phone-portrait-outline', label: '2. Device details' },
-  { key: 'purchases', icon: 'card-outline', label: '3. My purchases and offers' },
-  { key: 'plan', icon: 'ribbon-outline', label: '4. Plan validity, plan & membership details' },
-  { key: 'bookmarks', icon: 'bookmark-outline', label: '5. Bookmarks' },
-  { key: 'weakTopics', icon: 'warning-outline', label: '6. Weak topics' },
-  { key: 'reminders', icon: 'alarm-outline', label: '7. Reminders & break alerts' },
-  { key: 'settings', icon: 'settings-outline', label: '8. Settings' },
-  { key: 'community', icon: 'people-outline', label: '9. Community Hall' },
-  { key: 'contact', icon: 'call-outline', label: '10. Contact us' },
+const LINKS = [
+  { key: 'purchases', icon: 'card-outline', label: 'My purchases & offers' },
+  { key: 'bookmarks', icon: 'bookmark-outline', label: 'Bookmarks' },
+  { key: 'weakTopics', icon: 'warning-outline', label: 'Weak topics' },
+  { key: 'reminders', icon: 'alarm-outline', label: 'Reminders & break alerts' },
+  { key: 'focus', icon: 'timer-outline', label: 'Focus mode' },
+  { key: 'community', icon: 'people-outline', label: 'Community Hall' },
+  { key: 'settings', icon: 'settings-outline', label: 'Settings' },
+  { key: 'contact', icon: 'headset-outline', label: 'Contact us' },
 ] as const;
+
+function deviceInfo() {
+  if (Platform.OS === 'web' && typeof navigator !== 'undefined') {
+    const ua = navigator.userAgent;
+    const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+    const os = /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Mac/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Unknown OS';
+    return { name: `${browser} on ${os}`, detail: 'Signed in now · this device' };
+  }
+  return { name: Platform.OS === 'ios' ? 'iPhone' : 'Android phone', detail: 'Signed in now · this device' };
+}
 
 export function ProfileScreen({ onGo }: Props) {
   const { colors } = useTheme();
+  const { user, updateUser, deleteAccount } = useShell();
+  const [open, setOpen] = useState<string | null>('personal');
+  const [draft, setDraft] = useState({ name: user.name, email: user.email, college: user.college });
+  const [saved, setSaved] = useState(false);
+  const [showDanger, setShowDanger] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [typed, setTyped] = useState('');
+  const dev = deviceInfo();
+  const year = years.find((y) => y.id === user.yearId)?.name;
 
-  const handleRow = (key: string) => {
-    playFeedback('tap');
-    if (key === 'purchases') onGo('purchases');
-    else if (key === 'plan') onGo('plans');
-    else if (key === 'bookmarks') onGo('bookmarks');
-    else if (key === 'weakTopics') onGo('weakTopics');
-    else if (key === 'reminders') onGo('reminders');
-    else if (key === 'settings') onGo('settings');
-    else if (key === 'community') onGo('community');
-  };
+  const toggle = (k: string) => { playFeedback('tap'); setOpen(open === k ? null : k); };
+
+  const Section = ({ k, icon, title, sub, children }: any) => (
+    <View style={[styles.sec, { backgroundColor: colors.card, borderColor: open === k ? colors.purple[300] : colors.border, shadowColor: colors.shadow }]}>
+      <TouchableOpacity activeOpacity={0.85} onPress={() => toggle(k)} style={styles.secHead}>
+        <View style={[styles.secIcon, { backgroundColor: colors.purple[50] }]}><Ionicons name={icon} size={19} color={colors.purple[600]} /></View>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.secTitle, { color: colors.navy }]}>{title}</Text>
+          <Text style={[styles.secSub, { color: colors.muted }]}>{sub}</Text>
+        </View>
+        <Ionicons name={open === k ? 'chevron-up' : 'chevron-down'} size={18} color={colors.muted} />
+      </TouchableOpacity>
+      {open === k && <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}>{children}</View>}
+    </View>
+  );
+
+  const Info = ({ l, v }: { l: string; v: string }) => (
+    <View style={styles.info}><Text style={[styles.infoL, { color: colors.muted }]}>{l}</Text><Text style={[styles.infoV, { color: colors.navy }]}>{v}</Text></View>
+  );
 
   return (
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
-      <AppHeader title="Profile & Account" onBuy={() => onGo('plans')} />
+      <AppHeader title="Profile" onBuy={() => onGo('plans')} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 130 }}>
-<Container maxWidth={720}>
-        <View style={[styles.profileCard, { backgroundColor: colors.card, borderColor: colors.border, shadowColor: colors.shadow }]}>
-          <View style={[styles.avatarWrap, { borderColor: colors.card, shadowColor: colors.shadow }]}>
-            <LinearGradient colors={['#A78BFA', '#7C3AED', '#5B21B6']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.avatarGrad}>
-              <Text style={styles.avatarInitial}>{userProfile.avatarInitial}</Text>
-            </LinearGradient>
-            <View style={[styles.avatarOnline, { borderColor: colors.card }]} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.name, { color: colors.navy }]}>{userProfile.name}</Text>
-            <Text style={[styles.phone, { color: colors.muted }]}>{userProfile.phone}</Text>
-            <View style={[styles.batchPill, { backgroundColor: colors.cardAlt }]}>
-              <Text style={[styles.batchText, { color: colors.purple[700] }]}>{userProfile.registeredYearLabel} · {userProfile.college}</Text>
-            </View>
-          </View>
-        </View>
-
-        <View style={[styles.menuCard, { backgroundColor: colors.card, borderColor: colors.border, shadowColor: colors.shadow }]}>
-          {ROWS.map((r, i) => (
-            <TouchableOpacity
-              key={r.key}
-              style={[styles.row, i < ROWS.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }]}
-              activeOpacity={0.8}
-              onPress={() => handleRow(r.key)}
-            >
-              <View style={[styles.rowIcon, { backgroundColor: colors.purple[50] }]}>
-                <Ionicons name={r.icon as any} size={19} color={colors.purple[600]} />
+        <Container maxWidth={720}>
+          {/* hero */}
+          <Reveal>
+            <View style={[styles.hero, { backgroundColor: colors.card, borderColor: colors.border, shadowColor: colors.shadow }]}>
+              <LinearGradient colors={[colors.purple[100], 'transparent']} style={styles.heroGlow} />
+              <TouchableOpacity activeOpacity={0.85} onPress={async () => { const uri = await pickImage(); if (uri) { playFeedback('success'); updateUser({ avatarUri: uri }); } }}>
+                <Avatar size={96} online />
+                <View style={[styles.cam, { backgroundColor: colors.purple[500], borderColor: colors.card }]}><Ionicons name="camera" size={14} color="#fff" /></View>
+              </TouchableOpacity>
+              <Text style={[styles.name, { color: colors.navy }]}>{user.name}</Text>
+              <Text style={[styles.meta, { color: colors.muted }]}>{year} · {user.college}</Text>
+              <View style={styles.badges}>
+                <View style={[styles.badge, { backgroundColor: colors.purple[50] }]}><Ionicons name="ribbon" size={12} color={colors.purple[600]} /><Text style={[styles.badgeText, { color: colors.purple[700] }]}>Free Starter</Text></View>
+                <View style={[styles.badge, { backgroundColor: colors.coral[50] }]}><Ionicons name="flame" size={12} color={colors.coral[600]} /><Text style={[styles.badgeText, { color: colors.coral[600] }]}>12-day streak</Text></View>
               </View>
-              <Text style={[styles.rowLabel, { color: colors.navy }]}>{r.label}</Text>
-              <Ionicons name="chevron-forward" size={17} color={colors.muted} />
-            </TouchableOpacity>
-          ))}
-        </View>
+              <TouchableOpacity onPress={async () => { const uri = await pickImage(); if (uri) updateUser({ avatarUri: uri }); }} style={{ marginTop: 10 }}>
+                <Text style={[styles.change, { color: colors.purple[600] }]}>{user.avatarUri ? 'Change photo' : 'Upload profile photo'}</Text>
+              </TouchableOpacity>
+              {user.avatarUri && (
+                <TouchableOpacity onPress={() => updateUser({ avatarUri: null })} style={{ marginTop: 4 }}>
+                  <Text style={[styles.change, { color: colors.muted, fontFamily: fonts.bodyMedium }]}>Remove photo</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          </Reveal>
 
-        <TouchableOpacity style={[styles.logout, { backgroundColor: colors.card, borderColor: colors.purple[300] }]} activeOpacity={0.85} onPress={() => playFeedback('tap')}>
-          <Ionicons name="log-out-outline" size={18} color={colors.purple[600]} />
-          <Text style={[styles.logoutText, { color: colors.purple[700] }]}>Log out</Text>
-        </TouchableOpacity>
+          {/* detail sections */}
+          <Reveal delay={90}>
+            <Section k="personal" icon="person-outline" title="Personal details" sub={`${user.phone} · ${user.email}`}>
+              <Field label="Full name" icon="person-outline" value={draft.name} onChangeText={(v) => { setDraft({ ...draft, name: v }); setSaved(false); }} />
+              <Field label="Email" icon="mail-outline" value={draft.email} autoCapitalize="none" onChangeText={(v) => { setDraft({ ...draft, email: v }); setSaved(false); }} />
+              <Field label="College" icon="school-outline" value={draft.college} onChangeText={(v) => { setDraft({ ...draft, college: v }); setSaved(false); }} />
+              <Info l="Mobile" v={user.phone} />
+              <Info l="Batch" v={user.batch} />
+              <Text style={[styles.infoL, { color: colors.muted, marginTop: 10, marginBottom: 8 }]}>Registered year</Text>
+              <View style={styles.row}>
+                {years.map((y) => (
+                  <TouchableOpacity key={y.id} onPress={() => { playFeedback('tap'); updateUser({ yearId: y.id }); }} style={[styles.chip, { backgroundColor: user.yearId === y.id ? colors.purple[500] : colors.cardAlt, borderColor: user.yearId === y.id ? colors.purple[500] : colors.border }]}>
+                    <Text style={[styles.chipText, { color: user.yearId === y.id ? '#fff' : colors.navy }]}>{y.name}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <GlassButton label={saved ? 'Saved ✓' : 'Save changes'} variant={saved ? 'success' : 'primary'} fullWidth style={{ marginTop: 16 }} onPress={() => { updateUser(draft); setSaved(true); playFeedback('success'); }} />
+            </Section>
+
+            <Section k="device" icon="phone-portrait-outline" title="Device details" sub={dev.name}>
+              <Info l="This device" v={dev.name} />
+              <Info l="Status" v={dev.detail} />
+              <Info l="Biometric login" v="Fingerprint / Face ID enabled" />
+            </Section>
+
+            <Section k="plan" icon="ribbon-outline" title="Plan & membership" sub="Free Starter · upgrade anytime">
+              <Info l="Current plan" v="Free Starter" />
+              <Info l="Validity" v="No expiry" />
+              <Info l="Unlocked" v="Free questions only" />
+              <GlassButton label="View plans & offers" icon="diamond" variant="primary" fullWidth style={{ marginTop: 12 }} onPress={() => onGo('plans')} />
+            </Section>
+
+            <Section k="coupons" icon="pricetags-outline" title="My coupons" sub="Referral & loyalty rewards · single use">
+              {[{ c: 'WELCOME20', d: 'Welcome offer · 20% off', n: 'Use once' }, { c: 'REFER-ARJ50', d: 'Refer a friend · 50 off', n: 'Use once' }].map((c) => (
+                <View key={c.c} style={[styles.coupon, { backgroundColor: colors.cardAlt, borderColor: colors.purple[300] }]}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.couponCode, { color: colors.purple[700] }]}>{c.c}</Text>
+                    <Text style={[styles.secSub, { color: colors.muted }]}>{c.d}</Text>
+                  </View>
+                  <Text style={[styles.couponNote, { color: colors.coral[600] }]}>{c.n}</Text>
+                </View>
+              ))}
+              <Text style={[styles.secSub, { color: colors.muted, marginTop: 8 }]}>Offers get better as you keep your plan — progressive rewards unlock each renewal.</Text>
+            </Section>
+          </Reveal>
+
+          {/* shortcuts */}
+          <Reveal delay={160}>
+            <View style={[styles.menu, { backgroundColor: colors.card, borderColor: colors.border, shadowColor: colors.shadow }]}>
+              {LINKS.map((r, i) => (
+                <TouchableOpacity key={r.key} activeOpacity={0.8} onPress={() => { playFeedback('tap'); onGo(r.key); }} style={[styles.link, i < LINKS.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }]}>
+                  <View style={[styles.secIcon, { backgroundColor: colors.purple[50] }]}><Ionicons name={r.icon as any} size={19} color={colors.purple[600]} /></View>
+                  <Text style={[styles.secTitle, { color: colors.navy, flex: 1 }]}>{r.label}</Text>
+                  <Ionicons name="chevron-forward" size={17} color={colors.muted} />
+                </TouchableOpacity>
+              ))}
+            </View>
+          </Reveal>
+
+          {/* intentionally low-key: delete account lives here, not in the main menu */}
+          <TouchableOpacity onPress={() => setShowDanger(!showDanger)} style={styles.privacyToggle} activeOpacity={0.7}>
+            <Text style={[styles.privacyText, { color: colors.muted }]}>Privacy & data</Text>
+            <Ionicons name={showDanger ? 'chevron-up' : 'chevron-down'} size={12} color={colors.muted} />
+          </TouchableOpacity>
+          {showDanger && (
+            <View style={styles.dangerWrap}>
+              <Text style={[styles.dangerNote, { color: colors.muted }]}>Need a fresh start? You can permanently remove your account and all study progress.</Text>
+              <TouchableOpacity onPress={() => { setTyped(''); setConfirm(true); }} activeOpacity={0.7}>
+                <Text style={[styles.deleteLink, { color: colors.muted }]}>Delete my account</Text>
+              </TouchableOpacity>
+            </View>
+          )}
         </Container>
       </ScrollView>
 
-      <BottomNav
-        active="profile"
-        onChange={(key) => {
-          if (key === 'home') onGo('home');
-          if (key === 'subjects') onGo('subjects');
-          if (key === 'community') onGo('community');
-          if (key === 'analytics') onGo('analytics');
-        }}
-      />
+      <BottomNav active="profile" onChange={(k) => onGo(k)} />
+
+      <Modal transparent visible={confirm} animationType="fade" onRequestClose={() => setConfirm(false)}>
+        <View style={[styles.modalBg, { backgroundColor: colors.overlay }]}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setConfirm(false)} />
+          <View style={[styles.modal, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <View style={[styles.mIcon, { backgroundColor: colors.coral[100] }]}><Ionicons name="trash" size={24} color={colors.coral[600]} /></View>
+            <Text style={[styles.mTitle, { color: colors.navy }]}>Delete your account?</Text>
+            <Text style={[styles.mBody, { color: colors.muted }]}>This permanently deletes your profile, bookmarks, notes, streak and progress. This cannot be undone.</Text>
+            <Text style={[styles.mBody, { color: colors.navy, marginTop: 10 }]}>Type <Text style={{ fontFamily: fonts.bodyBold }}>DELETE</Text> to confirm.</Text>
+            <TextInput value={typed} onChangeText={setTyped} autoCapitalize="characters" placeholder="DELETE" placeholderTextColor={colors.muted} style={[styles.mInput, { color: colors.navy, backgroundColor: colors.cardAlt, borderColor: colors.border }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as any)]} />
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
+              <GlassButton label="Cancel" variant="white" onPress={() => setConfirm(false)} style={{ flex: 1 }} />
+              <GlassButton label="Delete" variant="danger" disabled={typed !== 'DELETE'} onPress={() => { setConfirm(false); playFeedback('error'); deleteAccount(); }} style={{ flex: 1 }} />
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  profileCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, margin: spacing.lg, borderRadius: radius.xl, padding: spacing.lg, borderWidth: 1, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.12, shadowRadius: 14, elevation: 5 },
-  avatarWrap: { width: 66, height: 66, borderRadius: 33, borderWidth: 3, alignItems: 'center', justifyContent: 'center', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.35, shadowRadius: 14, elevation: 12 },
-  avatarGrad: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
-  avatarInitial: { fontFamily: fonts.headingExtraBold, fontSize: 23, color: '#fff' },
-  avatarOnline: { position: 'absolute', bottom: 2, right: 2, width: 14, height: 14, borderRadius: 7, backgroundColor: '#22C55E', borderWidth: 2.5 },
-  name: { fontFamily: fonts.headingBold, fontSize: 17 },
-  phone: { fontFamily: fonts.body, fontSize: 12, marginTop: 2 },
-  batchPill: { alignSelf: 'flex-start', marginTop: 6, paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.full },
-  batchText: { fontFamily: fonts.headingBold, fontSize: 10 },
-  menuCard: { marginHorizontal: spacing.lg, borderRadius: radius.xl, overflow: 'hidden', borderWidth: 1, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.12, shadowRadius: 14, elevation: 4 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
-  rowIcon: { width: 36, height: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  rowLabel: { flex: 1, fontFamily: fonts.headingSemi, fontSize: 13 },
-  logout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginHorizontal: spacing.lg, marginTop: spacing.lg, borderRadius: radius.lg, paddingVertical: 13, borderWidth: 1.5 },
-  logoutText: { fontFamily: fonts.headingBold, fontSize: 14 },
+  hero: { margin: spacing.lg, padding: 24, borderRadius: 32, borderWidth: 1, alignItems: 'center', overflow: 'hidden', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.12, shadowRadius: 24, elevation: 6 },
+  heroGlow: { position: 'absolute', top: 0, left: 0, right: 0, height: 120 },
+  cam: { position: 'absolute', right: 0, bottom: 2, width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', borderWidth: 3 },
+  name: { fontFamily: fonts.headingExtraBold, fontSize: 21, marginTop: 14 },
+  meta: { fontFamily: fonts.body, fontSize: 12.5, marginTop: 2 },
+  badges: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 99 },
+  badgeText: { fontFamily: fonts.headingSemi, fontSize: 11 },
+  change: { fontFamily: fonts.headingSemi, fontSize: 12.5 },
+  sec: { marginHorizontal: spacing.lg, marginBottom: spacing.md, borderRadius: radius.xl, borderWidth: 1, shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.07, shadowRadius: 12, elevation: 3 },
+  secHead: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
+  secIcon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  secTitle: { fontFamily: fonts.headingSemi, fontSize: 13.5 },
+  secSub: { fontFamily: fonts.body, fontSize: 11.5, marginTop: 1 },
+  info: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8 },
+  infoL: { fontFamily: fonts.bodyMedium, fontSize: 12 },
+  infoV: { fontFamily: fonts.bodySemi, fontSize: 12.5, flexShrink: 1, textAlign: 'right' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 99, borderWidth: 1.5 },
+  chipText: { fontFamily: fonts.headingSemi, fontSize: 12 },
+  coupon: { flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', marginBottom: 8 },
+  couponCode: { fontFamily: fonts.headingExtraBold, fontSize: 15, letterSpacing: 0.5 },
+  couponNote: { fontFamily: fonts.bodyBold, fontSize: 11 },
+  menu: { marginHorizontal: spacing.lg, marginTop: spacing.sm, borderRadius: radius.xl, borderWidth: 1, overflow: 'hidden', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.07, shadowRadius: 12, elevation: 3 },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
+  privacyToggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: 34, padding: 8 },
+  privacyText: { fontFamily: fonts.bodyMedium, fontSize: 11 },
+  dangerWrap: { alignItems: 'center', paddingHorizontal: 40, paddingBottom: 6 },
+  dangerNote: { fontFamily: fonts.body, fontSize: 11, textAlign: 'center', lineHeight: 16 },
+  deleteLink: { fontFamily: fonts.bodyMedium, fontSize: 11, textDecorationLine: 'underline', marginTop: 8, padding: 6 },
+  modalBg: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
+  modal: { position: 'relative', zIndex: 5, width: '100%', maxWidth: 400, borderRadius: 28, borderWidth: 1, padding: 22, alignItems: 'center' },
+  mIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  mTitle: { fontFamily: fonts.headingExtraBold, fontSize: 18 },
+  mBody: { fontFamily: fonts.body, fontSize: 13, textAlign: 'center', lineHeight: 19, marginTop: 6 },
+  mInput: { width: '100%', height: 46, borderRadius: radius.lg, borderWidth: 1.5, textAlign: 'center', fontFamily: fonts.headingBold, fontSize: 15, letterSpacing: 2, marginTop: 8 },
 });

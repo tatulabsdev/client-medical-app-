@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState } from 'react';
+import { store } from '../utils/storage';
 import { AppColors, darkColors, lightColors } from './colors';
 
 type ThemeMode = 'light' | 'dark';
@@ -19,7 +20,7 @@ const defaultCtx: ThemeCtxType = {
 const ThemeCtx = createContext<ThemeCtxType>(defaultCtx);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [mode, setMode] = useState<ThemeMode>('light');
+  const [mode, setMode] = useState<ThemeMode>(store.get('mbbs.theme') === 'dark' ? 'dark' : 'light');
   const colors = mode === 'light' ? lightColors : darkColors;
   return (
     <ThemeCtx.Provider
@@ -27,7 +28,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         mode,
         colors,
         isDark: mode === 'dark',
-        toggle: () => setMode((m) => (m === 'light' ? 'dark' : 'light')),
+        toggle: () => setMode((m) => { const n = m === 'light' ? 'dark' : 'light'; store.set('mbbs.theme', n); return n; }),
       }}
     >
       {children}

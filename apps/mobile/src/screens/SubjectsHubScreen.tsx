@@ -1,3 +1,4 @@
+import { Container } from '../components/Container';
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { AppHeader } from '../components/AppHeader';
@@ -28,6 +29,7 @@ export function SubjectsHubScreen({ onBack, onOpenSubject, onGo, onProfile, onBu
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
       <AppHeader title="Subjects" onProfile={onProfile} onBuy={onBuy} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 118 }}>
+<Container maxWidth={1200}>
         <View style={styles.hero}>
           <Text style={[styles.title, { color: colors.navy }]}>Explore subjects</Text>
           <Text style={[styles.sub, { color: colors.muted }]}>Choose year, then subject to open categories & questions.</Text>
@@ -47,7 +49,8 @@ export function SubjectsHubScreen({ onBack, onOpenSubject, onGo, onProfile, onBu
             ))}
           </Grid>
         </View>
-      </ScrollView>
+      </Container>
+</ScrollView>
 
       <BottomNav
         active="subjects"
