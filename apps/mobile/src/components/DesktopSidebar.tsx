@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '../theme';
 import { SidebarContent } from './SidebarContent';
 import { Subject } from '../data/mock';
@@ -38,8 +38,9 @@ export function DesktopSidebar({ onNavigate, activeKey }: Props) {
             styles.panel,
             {
               width: w,
-              backgroundColor: colors.card,
-              borderRightColor: colors.border,
+              backgroundColor: colors.tabBarBg,
+              borderRightColor: colors.glassBorder,
+              ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(24px) saturate(170%)', WebkitBackdropFilter: 'blur(24px) saturate(170%)' } as any) : null),
               shadowColor: colors.shadow,
               shadowOpacity: open && !sidebarPinned ? 0.22 : 0,
             },

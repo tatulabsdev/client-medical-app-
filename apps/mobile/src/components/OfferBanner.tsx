@@ -6,7 +6,7 @@ import { useTheme, fonts, radius, spacing } from '../theme';
 import { GlassButton } from './GlassButton';
 import { playFeedback } from '../utils/feedback';
 
-export function OfferBanner() {
+export function OfferBanner({ onPress }: { onPress?: () => void }) {
   const [visible, setVisible] = useState(true);
   const { colors, isDark } = useTheme();
   if (!visible) return null;
@@ -26,7 +26,7 @@ export function OfferBanner() {
           </View>
           <Text style={[styles.title, { color: colors.navy }]}>Get 30% off all subjects</Text>
           <Text style={[styles.subtitle, { color: colors.muted }]}>Unlock all practical questions · Ends in 2 days</Text>
-          <GlassButton label="View Offers" icon="arrow-forward" variant="coral" small onPress={() => {}} style={{ alignSelf: 'flex-start' }} />
+          <GlassButton label="View Offers" icon="arrow-forward" variant="coral" small onPress={() => onPress?.()} style={{ alignSelf: 'flex-start' }} />
         </View>
         <TouchableOpacity
           style={[styles.close, { backgroundColor: colors.card }]}

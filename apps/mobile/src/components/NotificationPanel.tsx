@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,9 +14,13 @@ export function NotificationPanel() {
   const insets = useSafeAreaInsets();
   const p = useRef(new Animated.Value(0)).current;
 
+  const [mounted, setMounted] = useState(notifOpen);
   useEffect(() => {
+    if (notifOpen) setMounted(true);
     Animated.spring(p, { toValue: notifOpen ? 1 : 0, useNativeDriver: true, damping: 18, stiffness: 220 }).start();
+    if (!notifOpen) { const t = setTimeout(() => setMounted(false), 300); return () => clearTimeout(t); }
   }, [notifOpen]);
+  if (!mounted) return null;
 
   const tone = (t: string) =>
     t === 'coral' ? colors.coral[500] : t === 'green' ? colors.success : t === 'blue' ? colors.info : colors.purple[500];

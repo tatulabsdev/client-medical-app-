@@ -10,7 +10,7 @@ import { useShell } from '../context/ShellContext';
 type Props = { onBack: () => void; onProfile: () => void; onBuy: () => void };
 
 export function SettingsScreen({ onBack, onProfile, onBuy }: Props) {
-  const { colors, isDark, toggle } = useTheme();
+  const { colors, isDark, toggle, canToggle } = useTheme();
   const { sidebarPinned, setSidebarPinned } = useShell();
   const [sound, setSound] = useState(true);
   const [haptics, setHaptics] = useState(true);
@@ -29,7 +29,9 @@ export function SettingsScreen({ onBack, onProfile, onBuy }: Props) {
         <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, shadowColor: colors.shadow }]}>
           <Row icon="volume-high-outline" label="UI Sound effects" sub="Tap, reveal & success chimes" value={sound} onChange={(v: boolean) => { playFeedback('tap'); setSound(v); }} />
           <Row icon="phone-portrait-outline" label="Haptic feedback" sub="Vibration on taps & actions" value={haptics} onChange={setHaptics} divider />
+          {canToggle && (
           <Row icon={isDark ? 'moon' : 'sunny'} label="Dark mode" sub="Switch between light & dark theme" value={isDark} onChange={() => { playFeedback('tap'); toggle(); }} divider />
+          )}
           <Row icon="cafe-outline" label="Auto break alerts" sub="Remind after every 25 min session" value={autoBreak} onChange={setAutoBreak} divider />
           <Row icon="lock-closed-outline" label="Keep sidebar open" sub="Desktop: pin the menu instead of auto-hide" value={sidebarPinned} onChange={(v: boolean) => { playFeedback('tap'); setSidebarPinned(v); }} divider />
         </View>

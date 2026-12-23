@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState } from 'react';
+import { useWindowDimensions } from 'react-native';
 import { store } from '../utils/storage';
 import { AppColors, darkColors, lightColors } from './colors';
 
@@ -8,6 +9,8 @@ type ThemeCtxType = {
   colors: AppColors;
   isDark: boolean;
   toggle: () => void;
+  /** Phones are light-only. Tablets and desktops can switch. */
+  canToggle: boolean;
 };
 
 const defaultCtx: ThemeCtxType = {
@@ -15,19 +18,24 @@ const defaultCtx: ThemeCtxType = {
   colors: lightColors,
   isDark: false,
   toggle: () => {},
+  canToggle: false,
 };
 
 const ThemeCtx = createContext<ThemeCtxType>(defaultCtx);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mode, setMode] = useState<ThemeMode>(store.get('mbbs.theme') === 'dark' ? 'dark' : 'light');
-  const colors = mode === 'light' ? lightColors : darkColors;
+  const { width } = useWindowDimensions();
+  const canToggle = width >= 768;
+  const effective: ThemeMode = canToggle ? mode : 'light';
+  const colors = effective === 'light' ? lightColors : darkColors;
   return (
     <ThemeCtx.Provider
       value={{
-        mode,
+        mode: effective,
         colors,
-        isDark: mode === 'dark',
+        isDark: effective === 'dark',
+        canToggle,
         toggle: () => setMode((m) => { const n = m === 'light' ? 'dark' : 'light'; store.set('mbbs.theme', n); return n; }),
       }}
     >

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,7 +13,6 @@ const TABS = [
   { key: 'subjects', label: 'Subjects', icon: 'library-outline' as const, activeIcon: 'library' as const },
   { key: 'community', label: 'Community', icon: 'people-outline' as const, activeIcon: 'people' as const },
   { key: 'analytics', label: 'Analytics', icon: 'stats-chart-outline' as const, activeIcon: 'stats-chart' as const },
-  { key: 'profile', label: 'Profile', icon: 'person-outline' as const, activeIcon: 'person' as const },
 ];
 
 export function BottomNav({ active, onChange }: { active: string; onChange: (key: string) => void }) {
@@ -34,6 +33,7 @@ export function BottomNav({ active, onChange }: { active: string; onChange: (key
             borderColor: colors.glassBorder,
             shadowColor: colors.shadow,
             maxWidth: 560,
+            ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(22px) saturate(170%)', WebkitBackdropFilter: 'blur(22px) saturate(170%)' } as any) : null),
           },
         ]}
       >

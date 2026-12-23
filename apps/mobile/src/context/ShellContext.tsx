@@ -39,7 +39,7 @@ export type Timer = {
 const INITIAL_NOTIFS: AppNotification[] = [
   { id: 'n1', icon: 'flame', tone: 'coral', title: '12-day streak! 🔥', body: 'Answer 7 more questions today to keep it alive.', time: '2m', target: 'home', read: false },
   { id: 'n2', icon: 'pricetag', tone: 'purple', title: '30% off all subjects', body: 'Limited offer ends in 2 days. Unlock every practical set.', time: '1h', target: 'plans', read: false },
-  { id: 'n3', icon: 'warning', tone: 'coral', title: 'Weak topic detected', body: 'Your accuracy in Forensic spotters dropped to 41%.', time: '3h', target: 'weakTopics', read: false },
+  { id: 'n3', icon: 'bulb', tone: 'green', title: 'Topic of the day', body: 'Today’s topic is ready on your home page. Tap to see it.', time: '3h', target: 'home', read: false },
   { id: 'n4', icon: 'chatbubbles', tone: 'blue', title: 'New reply in Community Hall', body: 'Dr. Kavya answered your OSCE checklist question.', time: '5h', target: 'community', read: true },
   { id: 'n5', icon: 'cafe', tone: 'green', title: 'Break time ☕', body: 'You studied 50 minutes straight. Stretch for 5.', time: 'Yesterday', target: 'focus', read: true },
 ];

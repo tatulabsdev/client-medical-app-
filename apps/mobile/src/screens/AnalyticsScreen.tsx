@@ -6,7 +6,9 @@ import Svg, { Circle } from 'react-native-svg';
 import { AppHeader } from '../components/AppHeader';
 import { StreakCard } from '../components/StreakCard';
 import { BottomNav } from '../components/BottomNav';
-import { weakTopics, weeklyStudyData, subjectsByYear } from '../data/mock';
+import { weeklyStudyData, subjectsByYear } from '../data/mock';
+import { useShell } from '../context/ShellContext';
+import { useData } from '../context/DataContext';
 import { useTheme, fonts, radius, spacing } from '../theme';
 import { playFeedback } from '../utils/feedback';
 import { useResponsive } from '../utils/useResponsive';
@@ -33,7 +35,10 @@ function Ring({ pct, size = 64, stroke = 7, color, track }: { pct: number; size?
 export function AnalyticsScreen({ onGo }: Props) {
   const { colors } = useTheme();
   const { postCols } = useResponsive();
-  const [timerRunning, setTimerRunning] = useState(false);
+  const { timer, startTimer, pauseTimer } = useShell();
+  const { reminders } = useData();
+  const timerRunning = timer.running;
+  const setTimerRunning = (v: boolean) => (v ? startTimer() : pauseTimer());
   const pulse = useRef(new Animated.Value(1)).current;
   const maxMin = Math.max(...weeklyStudyData.map((d) => d.mins), 1);
 
@@ -137,32 +142,6 @@ export function AnalyticsScreen({ onGo }: Props) {
         </View>
 
         <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, { color: colors.navy }]}>Weak topic detector</Text>
-          <Text style={[styles.sectionLink, { color: colors.purple[600] }]}>Auto-ranked</Text>
-        </View>
-        <View style={styles.pad}>
-          <Grid cols={postCols} gap={spacing.sm}>
-            {weakTopics.map((w, idx) => (
-              <View key={w.id} style={[styles.weakCard, { backgroundColor: colors.card, borderColor: colors.border, shadowColor: colors.shadow }]}>
-                <View style={[styles.weakBadge, { backgroundColor: colors.coral[100] }]}>
-                  <Text style={[styles.weakBadgeText, { color: colors.coral[600] }]}>#{idx + 1}</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <View style={styles.weakTop}>
-                    <Text style={[styles.weakName, { color: colors.navy }]}>{w.topic}</Text>
-                    <Text style={[styles.weakPct, { color: colors.coral[500] }]}>{w.accuracy}%</Text>
-                  </View>
-                  <Text style={[styles.weakSub, { color: colors.muted }]}>{w.subject} · {w.questions} attempted</Text>
-                  <View style={[styles.weakBarOuter, { backgroundColor: colors.cardAlt }]}>
-                    <View style={[styles.weakBarInner, { width: `${w.accuracy}%`, backgroundColor: colors.coral[500] }]} />
-                  </View>
-                </View>
-              </View>
-            ))}
-          </Grid>
-        </View>
-
-        <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.navy }]}>Focus & break alerts</Text>
         </View>
         <View style={styles.pad}>
@@ -172,7 +151,7 @@ export function AnalyticsScreen({ onGo }: Props) {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={[styles.focusTitle, { color: colors.navy }]}>{timerRunning ? 'Focus session running...' : 'Pomodoro focus timer'}</Text>
-              <Text style={[styles.focusSub, { color: colors.muted }]}>25 min study · 5 min break · auto reminder</Text>
+              <Text style={[styles.focusSub, { color: colors.muted }]}>{timer.focusMin} min study · {timer.breakMin} min break · alerts on</Text>
             </View>
             <TouchableOpacity
               style={[styles.startBtn, { backgroundColor: timerRunning ? colors.coral[500] : colors.purple[500] }]}
@@ -188,11 +167,11 @@ export function AnalyticsScreen({ onGo }: Props) {
               <Ionicons name="alarm-outline" size={22} color={colors.coral[500]} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.focusTitle, { color: colors.navy }]}>Daily study reminder</Text>
-              <Text style={[styles.focusSub, { color: colors.muted }]}>Every day at 7:00 PM · local time</Text>
+              <Text style={[styles.focusTitle, { color: colors.navy }]}>Study reminders</Text>
+              <Text style={[styles.focusSub, { color: colors.muted }]}>{reminders.filter((r) => r.enabled).length} active · tap Manage to add or delete</Text>
             </View>
-            <TouchableOpacity style={[styles.editBtn, { backgroundColor: colors.coral[100] }]} activeOpacity={0.85} onPress={() => playFeedback('tap')}>
-              <Text style={[styles.editText, { color: colors.coral[600] }]}>Edit</Text>
+            <TouchableOpacity style={[styles.editBtn, { backgroundColor: colors.coral[100] }]} activeOpacity={0.85} onPress={() => { playFeedback('tap'); onGo('reminders'); }}>
+              <Text style={[styles.editText, { color: colors.coral[600] }]}>Manage</Text>
             </TouchableOpacity>
           </View>
         </View>

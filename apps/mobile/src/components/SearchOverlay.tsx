@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, fonts, radius } from '../theme';
 import { useShell } from '../context/ShellContext';
 import { playFeedback } from '../utils/feedback';
-import { sampleQuestions, subjectsByYear, years, Question, Subject } from '../data/mock';
+import { subjectsByYear, years, Question, Subject } from '../data/mock';
+import { allQuestions } from '../data/content';
 
 type Props = { onOpenQuestion: (q: Question) => void; onOpenSubject: (s: Subject) => void };
 
@@ -42,8 +43,9 @@ export function SearchOverlay({ onOpenQuestion, onOpenSubject }: Props) {
   const allSubjects = useMemo(() => years.flatMap((y) => (subjectsByYear[y.id] ?? []).map((s) => ({ ...s, year: y.name }))), []);
   const term = q.trim().toLowerCase();
   const qs = term
-    ? sampleQuestions.filter((x) => [x.diagramName, x.keyPoints, x.subjectName, x.categoryName, x.code].join(' ').toLowerCase().includes(term))
+    ? allQuestions().filter((x) => [x.diagramName, x.keyPoints, x.subjectName, x.categoryName, x.code].join(' ').toLowerCase().includes(term))
     : [];
+  const qsShown = qs.slice(0, 25);
   const subs = term ? allSubjects.filter((s) => s.name.toLowerCase().includes(term)) : [];
 
   return (
@@ -90,7 +92,7 @@ export function SearchOverlay({ onOpenQuestion, onOpenSubject }: Props) {
               </TouchableOpacity>
             ))}
             {!!qs.length && <Text style={[styles.label, { color: colors.muted, padding: 16, paddingBottom: 4 }]}>QUESTIONS</Text>}
-            {qs.map((x) => (
+            {qsShown.map((x) => (
               <TouchableOpacity key={x.id} style={styles.row} onPress={() => { playFeedback('tap'); setSearchOpen(false); onOpenQuestion(x); }}>
                 <View style={[styles.rowIcon, { backgroundColor: colors.purple[50] }]}><Ionicons name="document-text" size={17} color={colors.purple[600]} /></View>
                 <View style={{ flex: 1 }}>

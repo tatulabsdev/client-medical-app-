@@ -246,7 +246,7 @@ export function RegisterScreen() {
               <Field label="College" icon="school-outline" value={f.college} onChangeText={set('college')} placeholder="Your medical college" error={err.college} />
               <Field label="Batch" icon="people-outline" value={f.batch} onChangeText={set('batch')} placeholder="e.g. 2024" error={err.batch} />
               <Field label="Year of joining MBBS" icon="time-outline" value={f.joined} onChangeText={(v) => set('joined')(v.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" placeholder="2024" error={err.joined} />
-              <Text style={[styles.sub, { color: colors.muted }]}>Current year (you can switch later)</Text>
+              <Text style={[styles.sub, { color: colors.muted }]}>Current year of study</Text>
               <View style={styles.choices}>
                 {years.map((y) => <Chip key={y.id} label={y.name} active={f.yearId === y.id} onPress={() => set('yearId')(y.id)} />)}
               </View>
@@ -270,8 +270,8 @@ export function RegisterScreen() {
               <TouchableOpacity activeOpacity={0.85} onPress={() => set('bio')(!f.bio)} style={[styles.bio, { backgroundColor: colors.cardAlt, borderColor: f.bio ? colors.purple[400] : colors.border }]}>
                 <Ionicons name="finger-print" size={26} color={colors.purple[600]} />
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.bioTitle, { color: colors.navy }]}>Enable fingerprint / Face ID</Text>
-                  <Text style={[styles.bioSub, { color: colors.muted }]}>Sign in faster next time</Text>
+                  <Text style={[styles.bioTitle, { color: colors.navy }]}>Enable biometrics</Text>
+                  <Text style={[styles.bioSub, { color: colors.muted }]}>Fingerprint or face, whichever your phone has</Text>
                 </View>
                 <Ionicons name={f.bio ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={f.bio ? colors.purple[500] : colors.muted} />
               </TouchableOpacity>
@@ -339,14 +339,10 @@ export function LoginScreen() {
           <Field label="Password" icon="lock-closed-outline" value={pw} onChangeText={(v) => { setPw(v); setError(null); }} secureTextEntry placeholder="Your password" error={error} onSubmitEditing={submit} />
           <GlassButton label="Sign in" icon="log-in-outline" variant="primary" fullWidth onPress={submit} />
           <View style={styles.or}><View style={[styles.orLine, { backgroundColor: colors.border }]} /><Text style={[styles.orText, { color: colors.muted }]}>or</Text><View style={[styles.orLine, { backgroundColor: colors.border }]} /></View>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            {[{ i: 'finger-print', l: 'Fingerprint' }, { i: 'scan', l: 'Face ID' }].map((b) => (
-              <TouchableOpacity key={b.l} activeOpacity={0.85} onPress={() => { playFeedback('success'); setStage('app'); }} style={[styles.bioBtn, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}>
-                <Ionicons name={b.i as any} size={20} color={colors.purple[600]} />
-                <Text style={[styles.bioBtnText, { color: colors.navy }]}>{b.l}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <TouchableOpacity activeOpacity={0.85} onPress={() => { playFeedback('success'); setStage('app'); }} style={[styles.bioBtn, { backgroundColor: colors.cardAlt, borderColor: colors.border, flex: 0 }]}>
+            <Ionicons name="finger-print" size={22} color={colors.purple[600]} />
+            <Text style={[styles.bioBtnText, { color: colors.navy }]}>Use biometrics</Text>
+          </TouchableOpacity>
         </View>
       </Reveal>
       <TouchableOpacity onPress={() => setStage('register')} style={{ alignSelf: 'center', marginTop: 18, padding: 8 }}>

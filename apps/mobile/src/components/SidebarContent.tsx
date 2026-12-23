@@ -28,7 +28,6 @@ const GROUPS: { title: string; items: Item[] }[] = [
       { key: 'subjects', label: 'Subjects', icon: 'library-outline', activeIcon: 'library' },
       { key: 'focus', label: 'Focus Mode', icon: 'timer-outline', activeIcon: 'timer' },
       { key: 'bookmarks', label: 'Bookmarks', icon: 'bookmark-outline', activeIcon: 'bookmark' },
-      { key: 'weakTopics', label: 'Weak Topics', icon: 'warning-outline', activeIcon: 'warning' },
       { key: 'reminders', label: 'Reminders', icon: 'alarm-outline', activeIcon: 'alarm' },
     ],
   },
@@ -36,17 +35,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     title: 'GROW',
     items: [
       { key: 'analytics', label: 'Analytics', icon: 'stats-chart-outline', activeIcon: 'stats-chart' },
-      { key: 'community', label: 'Community Hall', icon: 'people-outline', activeIcon: 'people' },
-      { key: 'plans', label: 'Offers & Plans', icon: 'diamond-outline', activeIcon: 'diamond' },
-      { key: 'purchases', label: 'My Purchases', icon: 'card-outline', activeIcon: 'card' },
-    ],
-  },
-  {
-    title: 'ACCOUNT',
-    items: [
-      { key: 'profile', label: 'Profile', icon: 'person-outline', activeIcon: 'person' },
-      { key: 'settings', label: 'Settings', icon: 'settings-outline', activeIcon: 'settings' },
-      { key: 'contact', label: 'Contact Us', icon: 'headset-outline', activeIcon: 'headset' },
+      { key: 'community', label: 'Community Hall', icon: 'chatbubbles-outline', activeIcon: 'chatbubbles' },
     ],
   },
 ];
@@ -130,6 +119,16 @@ export function SidebarContent({ onNavigate, activeKey, collapsed = false, onClo
           </View>
         ))}
 
+        {collapsed && (
+          <View style={{ alignItems: 'center', gap: 6, marginTop: 4 }}>
+            <View style={[styles.groupLine, { backgroundColor: colors.border, alignSelf: 'stretch' }]} />
+            {years.map((y, i) => (
+              <TouchableOpacity key={y.id} onPress={() => go('subjects')} style={[styles.yearChip, { backgroundColor: y.id === user.yearId ? colors.purple[500] : colors.cardAlt, borderColor: colors.border }]}>
+                <Text style={{ fontFamily: fonts.headingBold, fontSize: 11, color: y.id === user.yearId ? '#fff' : colors.navy }}>{['I', 'II', 'III', 'IV'][i]}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
         {!collapsed && (
           <View style={{ marginTop: 4 }}>
             <Text style={[styles.groupLabel, { color: colors.muted }]}>EXPLORE BY YEAR</Text>
@@ -169,7 +168,7 @@ export function SidebarContent({ onNavigate, activeKey, collapsed = false, onClo
             <Avatar size={40} online />
             <View style={{ flex: 1 }}>
               <Text style={[styles.userName, { color: colors.navy }]} numberOfLines={1}>{user.name}</Text>
-              <Text style={[styles.userMeta, { color: colors.muted }]} numberOfLines={1}>{years.find((y) => y.id === user.yearId)?.name} · {user.college}</Text>
+              <Text style={[styles.userMeta, { color: colors.muted }]} numberOfLines={1}>{years.find((y) => y.id === user.yearId)?.name}</Text>
             </View>
           </TouchableOpacity>
         ) : (
@@ -202,6 +201,7 @@ const styles = StyleSheet.create({
   itemText: { flex: 1, fontFamily: fonts.headingSemi, fontSize: 13 },
   livePill: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99 },
   liveText: { fontFamily: fonts.bodyBold, fontSize: 11 },
+  yearChip: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   yearRow: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 12, paddingVertical: 9 },
   yearDot: { width: 7, height: 7, borderRadius: 4 },
   yearText: { flex: 1, fontFamily: fonts.headingSemi, fontSize: 12.5 },

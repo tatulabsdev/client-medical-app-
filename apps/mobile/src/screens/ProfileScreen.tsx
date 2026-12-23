@@ -8,6 +8,7 @@ import { Avatar } from '../components/Avatar';
 import { Field } from '../components/Field';
 import { GlassButton } from '../components/GlassButton';
 import { Container } from '../components/Container';
+import { Glass } from '../components/Glass';
 import { Reveal } from '../components/Reveal';
 import { useShell } from '../context/ShellContext';
 import { years } from '../data/mock';
@@ -18,14 +19,10 @@ import { pickImage } from '../utils/pickImage';
 type Props = { onGo: (screen: string) => void };
 
 const LINKS = [
-  { key: 'purchases', icon: 'card-outline', label: 'My purchases & offers' },
-  { key: 'bookmarks', icon: 'bookmark-outline', label: 'Bookmarks' },
-  { key: 'weakTopics', icon: 'warning-outline', label: 'Weak topics' },
-  { key: 'reminders', icon: 'alarm-outline', label: 'Reminders & break alerts' },
-  { key: 'focus', icon: 'timer-outline', label: 'Focus mode' },
-  { key: 'community', icon: 'people-outline', label: 'Community Hall' },
   { key: 'settings', icon: 'settings-outline', label: 'Settings' },
-  { key: 'contact', icon: 'headset-outline', label: 'Contact us' },
+  { key: 'about', icon: 'information-circle-outline', label: 'About us' },
+  { key: 'faq', icon: 'help-circle-outline', label: 'FAQs' },
+  { key: 'contact', icon: 'mail-outline', label: 'Contact us' },
 ] as const;
 
 function deviceInfo() {
@@ -42,7 +39,6 @@ export function ProfileScreen({ onGo }: Props) {
   const { colors } = useTheme();
   const { user, updateUser, deleteAccount } = useShell();
   const [open, setOpen] = useState<string | null>('personal');
-  const [draft, setDraft] = useState({ name: user.name, email: user.email, college: user.college });
   const [saved, setSaved] = useState(false);
   const [showDanger, setShowDanger] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -72,7 +68,7 @@ export function ProfileScreen({ onGo }: Props) {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
-      <AppHeader title="Profile" onBuy={() => onGo('plans')} />
+      <AppHeader title="Profile" showBack onBack={() => onGo('home')} onProfile={() => {}} onBuy={() => onGo('plans')} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 130 }}>
         <Container maxWidth={720}>
           {/* hero */}
@@ -102,21 +98,22 @@ export function ProfileScreen({ onGo }: Props) {
 
           {/* detail sections */}
           <Reveal delay={90}>
-            <Section k="personal" icon="person-outline" title="Personal details" sub={`${user.phone} · ${user.email}`}>
-              <Field label="Full name" icon="person-outline" value={draft.name} onChangeText={(v) => { setDraft({ ...draft, name: v }); setSaved(false); }} />
-              <Field label="Email" icon="mail-outline" value={draft.email} autoCapitalize="none" onChangeText={(v) => { setDraft({ ...draft, email: v }); setSaved(false); }} />
-              <Field label="College" icon="school-outline" value={draft.college} onChangeText={(v) => { setDraft({ ...draft, college: v }); setSaved(false); }} />
+            <Section k="personal" icon="person-outline" title="My details" sub={`${year} · ${user.phone}`}>
+              <Info l="Name" v={user.name} />
+              <Info l="Email" v={user.email} />
+              <Info l="College" v={user.college} />
               <Info l="Mobile" v={user.phone} />
               <Info l="Batch" v={user.batch} />
               <Text style={[styles.infoL, { color: colors.muted, marginTop: 10, marginBottom: 8 }]}>Registered year</Text>
               <View style={styles.row}>
                 {years.map((y) => (
-                  <TouchableOpacity key={y.id} onPress={() => { playFeedback('tap'); updateUser({ yearId: y.id }); }} style={[styles.chip, { backgroundColor: user.yearId === y.id ? colors.purple[500] : colors.cardAlt, borderColor: user.yearId === y.id ? colors.purple[500] : colors.border }]}>
+                  <TouchableOpacity key={y.id} onPress={() => { playFeedback('tap'); updateUser({ yearId: y.id }); setSaved(false); }} style={[styles.chip, { backgroundColor: user.yearId === y.id ? colors.purple[500] : colors.cardAlt, borderColor: user.yearId === y.id ? colors.purple[500] : colors.border }]}>
                     <Text style={[styles.chipText, { color: user.yearId === y.id ? '#fff' : colors.navy }]}>{y.name}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
-              <GlassButton label={saved ? 'Saved ✓' : 'Save changes'} variant={saved ? 'success' : 'primary'} fullWidth style={{ marginTop: 16 }} onPress={() => { updateUser(draft); setSaved(true); playFeedback('success'); }} />
+              <Text style={[styles.secSub, { color: colors.muted, marginTop: 10 }]}>Name, email, college and mobile are locked. To change them, email support.</Text>
+              <GlassButton label={saved ? 'Saved ✓' : 'Save changes'} variant={saved ? 'success' : 'primary'} fullWidth style={{ marginTop: 14 }} onPress={() => { setSaved(true); playFeedback('success'); }} />
             </Section>
 
             <Section k="device" icon="phone-portrait-outline" title="Device details" sub={dev.name}>
@@ -125,25 +122,33 @@ export function ProfileScreen({ onGo }: Props) {
               <Info l="Biometric login" v="Fingerprint / Face ID enabled" />
             </Section>
 
-            <Section k="plan" icon="ribbon-outline" title="Plan & membership" sub="Free Starter · upgrade anytime">
+            <Section k="plan" icon="ribbon-outline" title="Plan, purchases & offers" sub="Free Starter · upgrade anytime">
               <Info l="Current plan" v="Free Starter" />
               <Info l="Validity" v="No expiry" />
               <Info l="Unlocked" v="Free questions only" />
+              <Text style={[styles.infoL, { color: colors.muted, marginTop: 12, marginBottom: 6 }]}>Purchase history</Text>
+              <Text style={[styles.secSub, { color: colors.muted }]}>No purchases yet. Your receipts will appear here.</Text>
+              <View style={[styles.coupon, { backgroundColor: colors.cardAlt, borderColor: colors.coral[300], marginTop: 12 }]}>
+                <View style={{ flex: 1 }}><Text style={[styles.couponCode, { color: colors.coral[600], fontSize: 14 }]}>30% off all subjects</Text><Text style={[styles.secSub, { color: colors.muted }]}>Limited-time offer · ends soon</Text></View>
+              </View>
               <GlassButton label="View plans & offers" icon="diamond" variant="primary" fullWidth style={{ marginTop: 12 }} onPress={() => onGo('plans')} />
             </Section>
 
-            <Section k="coupons" icon="pricetags-outline" title="My coupons" sub="Referral & loyalty rewards · single use">
-              {[{ c: 'WELCOME20', d: 'Welcome offer · 20% off', n: 'Use once' }, { c: 'REFER-ARJ50', d: 'Refer a friend · 50 off', n: 'Use once' }].map((c) => (
+          </Reveal>
+
+          <Reveal delay={120}>
+            <Glass rounded={22} style={{ marginHorizontal: spacing.lg, marginBottom: spacing.md, padding: 16 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+                <View style={[styles.secIcon, { backgroundColor: colors.purple[50] }]}><Ionicons name="pricetags-outline" size={19} color={colors.purple[600]} /></View>
+                <View style={{ flex: 1 }}><Text style={[styles.secTitle, { color: colors.navy }]}>My coupons</Text><Text style={[styles.secSub, { color: colors.muted }]}>Referral and loyalty rewards · each works once</Text></View>
+              </View>
+              {[{ c: 'WELCOME20', d: 'Welcome offer · 20% off' }, { c: 'REFER-FRIEND50', d: 'Refer a friend · 50 off' }].map((c) => (
                 <View key={c.c} style={[styles.coupon, { backgroundColor: colors.cardAlt, borderColor: colors.purple[300] }]}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.couponCode, { color: colors.purple[700] }]}>{c.c}</Text>
-                    <Text style={[styles.secSub, { color: colors.muted }]}>{c.d}</Text>
-                  </View>
-                  <Text style={[styles.couponNote, { color: colors.coral[600] }]}>{c.n}</Text>
+                  <View style={{ flex: 1 }}><Text style={[styles.couponCode, { color: colors.purple[700] }]}>{c.c}</Text><Text style={[styles.secSub, { color: colors.muted }]}>{c.d}</Text></View>
+                  <Text style={[styles.couponNote, { color: colors.coral[600] }]}>Use once</Text>
                 </View>
               ))}
-              <Text style={[styles.secSub, { color: colors.muted, marginTop: 8 }]}>Offers get better as you keep your plan — progressive rewards unlock each renewal.</Text>
-            </Section>
+            </Glass>
           </Reveal>
 
           {/* shortcuts */}
@@ -175,7 +180,7 @@ export function ProfileScreen({ onGo }: Props) {
         </Container>
       </ScrollView>
 
-      <BottomNav active="profile" onChange={(k) => onGo(k)} />
+      <BottomNav active="home" onChange={(k) => onGo(k)} />
 
       <Modal transparent visible={confirm} animationType="fade" onRequestClose={() => setConfirm(false)}>
         <View style={[styles.modalBg, { backgroundColor: colors.overlay }]}>

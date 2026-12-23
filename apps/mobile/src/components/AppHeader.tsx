@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -37,9 +37,10 @@ function IconBtn({ icon, onPress, badge, active }: { icon: keyof typeof Ionicons
 
 export function AppHeader({ title = 'MBBS Study', showBack, onBack, onProfile, onBuy }: Props) {
   const insets = useSafeAreaInsets();
-  const { colors, isDark, toggle } = useTheme();
+  const { colors, isDark, toggle, canToggle } = useTheme();
   const { toggleDrawer, setNotifOpen, notifOpen, unreadCount, setSearchOpen, focusMode, setFocusMode, timer, navigate } = useShell();
   const { isDesktop, isMobile } = useResponsive();
+  const glassWeb: any = Platform.OS === 'web' ? { backdropFilter: 'blur(22px) saturate(170%)', WebkitBackdropFilter: 'blur(22px) saturate(170%)' } : null;
   const mmss = `${String(Math.floor(timer.remaining / 60)).padStart(2, '0')}:${String(timer.remaining % 60).padStart(2, '0')}`;
 
   // Distraction-free: header collapses to a slim bar.
@@ -70,7 +71,7 @@ export function AppHeader({ title = 'MBBS Study', showBack, onBack, onProfile, o
   }
 
   return (
-    <View style={[styles.wrap, { paddingTop: insets.top + 10, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
+    <View style={[styles.wrap, { paddingTop: insets.top + 10, backgroundColor: colors.tabBarBg, borderBottomColor: colors.glassBorder }, glassWeb]}>
       <View style={styles.row}>
         <View style={[styles.left, isDesktop ? { flexShrink: 0 } : { flex: 1 }]}>
           {showBack ? (
@@ -108,7 +109,7 @@ export function AppHeader({ title = 'MBBS Study', showBack, onBack, onProfile, o
             </TouchableOpacity>
           )}
           {!isMobile && <IconBtn icon="eye-off-outline" onPress={() => setFocusMode(true)} />}
-          {!isMobile && <IconBtn icon={isDark ? 'sunny' : 'moon'} onPress={toggle} />}
+          {canToggle && <IconBtn icon={isDark ? 'sunny' : 'moon'} onPress={toggle} />}
           <IconBtn icon={unreadCount ? 'notifications' : 'notifications-outline'} badge={unreadCount} active={notifOpen} onPress={() => setNotifOpen(!notifOpen)} />
           {!isMobile && (
             <TouchableOpacity activeOpacity={0.9} onPress={() => { playFeedback('tap'); onBuy?.(); }} style={[styles.buyWrap, { shadowColor: colors.shadow }]}>
