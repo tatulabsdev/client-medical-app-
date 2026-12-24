@@ -80,9 +80,11 @@ export function AppHeader({ title = 'MBBS Study', showBack, onBack, onProfile, o
             <IconBtn icon="menu" onPress={toggleDrawer} />
           ) : null}
           <View style={styles.titleWrap}>
-            <LinearGradient colors={['#B39DFF', '#7C3AED']} style={styles.logo}>
-              <Ionicons name="medkit" size={13} color="#fff" />
-            </LinearGradient>
+            {!isMobile && (
+              <LinearGradient colors={['#B39DFF', '#7C3AED']} style={styles.logo}>
+                <Ionicons name="medkit" size={13} color="#fff" />
+              </LinearGradient>
+            )}
             <Text style={[styles.title, { color: colors.navy }]} numberOfLines={1}>{title}</Text>
           </View>
         </View>

@@ -41,7 +41,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
 ];
 
 export function SidebarContent({ onNavigate, activeKey, collapsed = false, onClose, onTogglePin, pinned }: Props) {
-  const { colors } = useTheme();
+  const { colors, isDark, toggle } = useTheme();
   const { user, logout, timer } = useShell();
   const [openYear, setOpenYear] = useState<string | null>(user.yearId);
 
@@ -174,6 +174,14 @@ export function SidebarContent({ onNavigate, activeKey, collapsed = false, onClo
         ) : (
           <View style={{ alignItems: 'center', marginBottom: 8 }}><Avatar size={40} online /></View>
         )}
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={() => { playFeedback('tap'); toggle(); }}
+          style={[styles.logout, { borderColor: colors.border, backgroundColor: colors.cardAlt }, collapsed && { paddingHorizontal: 0 }]}
+        >
+          <Ionicons name={isDark ? 'sunny-outline' : 'moon-outline'} size={18} color={colors.navy} />
+          {!collapsed && <Text style={[styles.logoutText, { color: colors.navy }]}>{isDark ? 'Light mode' : 'Dark mode'}</Text>}
+        </TouchableOpacity>
         <TouchableOpacity
           activeOpacity={0.85}
           onPress={() => { playFeedback('tap'); onClose?.(); logout(); }}

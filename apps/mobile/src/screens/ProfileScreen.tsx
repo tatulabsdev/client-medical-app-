@@ -164,19 +164,24 @@ export function ProfileScreen({ onGo }: Props) {
             </View>
           </Reveal>
 
-          {/* intentionally low-key: delete account lives here, not in the main menu */}
-          <TouchableOpacity onPress={() => setShowDanger(!showDanger)} style={styles.privacyToggle} activeOpacity={0.7}>
-            <Text style={[styles.privacyText, { color: colors.muted }]}>Privacy & data</Text>
-            <Ionicons name={showDanger ? 'chevron-up' : 'chevron-down'} size={12} color={colors.muted} />
-          </TouchableOpacity>
-          {showDanger && (
-            <View style={styles.dangerWrap}>
-              <Text style={[styles.dangerNote, { color: colors.muted }]}>Need a fresh start? You can permanently remove your account and all study progress.</Text>
-              <TouchableOpacity onPress={() => { setTyped(''); setConfirm(true); }} activeOpacity={0.7}>
-                <Text style={[styles.deleteLink, { color: colors.muted }]}>Delete my account</Text>
+          <Reveal delay={200}>
+            <Glass rounded={22} style={{ marginHorizontal: spacing.lg, marginTop: spacing.md, overflow: 'hidden' }}>
+              <TouchableOpacity activeOpacity={0.85} onPress={() => { playFeedback('tap'); setShowDanger(!showDanger); }} style={styles.link}>
+                <View style={[styles.secIcon, { backgroundColor: colors.purple[50] }]}><Ionicons name="shield-checkmark-outline" size={19} color={colors.purple[600]} /></View>
+                <Text style={[styles.secTitle, { color: colors.navy, flex: 1 }]}>Privacy & data</Text>
+                <Ionicons name={showDanger ? 'chevron-up' : 'chevron-down'} size={17} color={colors.muted} />
               </TouchableOpacity>
-            </View>
-          )}
+              {showDanger && (
+                <View style={[styles.dangerWrap, { borderTopColor: colors.border, borderTopWidth: 1, paddingTop: 14, paddingBottom: 16 }]}>
+                  <Text style={[styles.dangerNote, { color: colors.muted }]}>Permanently remove your account and all study progress. This cannot be undone.</Text>
+                  <TouchableOpacity onPress={() => { setTyped(''); setConfirm(true); }} activeOpacity={0.8} style={[styles.deleteBtn, { borderColor: colors.coral[300], backgroundColor: colors.coral[50] }]}>
+                    <Ionicons name="trash-outline" size={16} color={colors.coral[600]} />
+                    <Text style={[styles.deleteBtnText, { color: colors.coral[600] }]}>Delete my account</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+            </Glass>
+          </Reveal>
         </Container>
       </ScrollView>
 
@@ -233,6 +238,8 @@ const styles = StyleSheet.create({
   privacyText: { fontFamily: fonts.bodyMedium, fontSize: 11 },
   dangerWrap: { alignItems: 'center', paddingHorizontal: 40, paddingBottom: 6 },
   dangerNote: { fontFamily: fonts.body, fontSize: 11, textAlign: 'center', lineHeight: 16 },
+  deleteBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, paddingHorizontal: 18, paddingVertical: 11, borderRadius: 99, borderWidth: 1 },
+  deleteBtnText: { fontFamily: fonts.headingBold, fontSize: 13 },
   deleteLink: { fontFamily: fonts.bodyMedium, fontSize: 11, textDecorationLine: 'underline', marginTop: 8, padding: 6 },
   modalBg: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
   modal: { position: 'relative', zIndex: 5, width: '100%', maxWidth: 400, borderRadius: 28, borderWidth: 1, padding: 22, alignItems: 'center' },

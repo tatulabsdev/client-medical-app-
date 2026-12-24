@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppHeader } from '../components/AppHeader';
 import { useTheme, fonts, radius, spacing } from '../theme';
 import { Container } from '../components/Container';
-import { playFeedback } from '../utils/feedback';
+import { playFeedback, getSoundEnabled, setSoundEnabled } from '../utils/feedback';
 import { useShell } from '../context/ShellContext';
 
 type Props = { onBack: () => void; onProfile: () => void; onBuy: () => void };
@@ -12,7 +12,7 @@ type Props = { onBack: () => void; onProfile: () => void; onBuy: () => void };
 export function SettingsScreen({ onBack, onProfile, onBuy }: Props) {
   const { colors, isDark, toggle, canToggle } = useTheme();
   const { sidebarPinned, setSidebarPinned } = useShell();
-  const [sound, setSound] = useState(true);
+  const [sound, setSound] = useState(getSoundEnabled());
   const [haptics, setHaptics] = useState(true);
   const [autoBreak, setAutoBreak] = useState(true);
 
@@ -27,7 +27,7 @@ export function SettingsScreen({ onBack, onProfile, onBuy }: Props) {
         </View>
 
         <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, shadowColor: colors.shadow }]}>
-          <Row icon="volume-high-outline" label="UI Sound effects" sub="Tap, reveal & success chimes" value={sound} onChange={(v: boolean) => { playFeedback('tap'); setSound(v); }} />
+          <Row icon="volume-high-outline" label="UI Sound effects" sub="Tap, reveal & success chimes" value={sound} onChange={(v: boolean) => { setSoundEnabled(v); setSound(v); if (v) playFeedback('success'); }} />
           <Row icon="phone-portrait-outline" label="Haptic feedback" sub="Vibration on taps & actions" value={haptics} onChange={setHaptics} divider />
           {canToggle && (
           <Row icon={isDark ? 'moon' : 'sunny'} label="Dark mode" sub="Switch between light & dark theme" value={isDark} onChange={() => { playFeedback('tap'); toggle(); }} divider />
